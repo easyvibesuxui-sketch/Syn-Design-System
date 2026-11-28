@@ -286,10 +286,10 @@ export function EquipmentSelectTable({
           </table>
         ) : (
           <EmptyState
-            variant="general" icon="search-empty" className="seq__empty"
+            variant="general" icon="search-empty" className="seq__empty" title="No equipment matches the search and filters"
             action={<Button variant="secondary" size="sm" onClick={() => { setFilters(emptyFilters()); setSort(null); }}>Clear filters</Button>}
           >
-            No equipment matches the search and filters
+            Change the search or clear the filters
           </EmptyState>
         )}
       </div>
