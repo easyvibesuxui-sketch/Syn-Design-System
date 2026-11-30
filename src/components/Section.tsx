@@ -63,14 +63,25 @@ export interface CardProps {
   title?: ReactNode;
   /** Header content on the right, e.g. a file link or a more button. */
   actions?: ReactNode;
+  /**
+   * Decorative background icon (rule "Card background icon"): an icon name (drawn at 64px) or your own SVG. It sits in
+   * the middle of the card, across and down, in Cultured, whole and not rotated, under the content; screen readers
+   * skip it.
+   */
+  art?: IconName | ReactNode;
   children?: ReactNode;
   className?: string;
 }
 
 /** White inner widget ("Main Loss", "Attachments"): 12px corners and a soft drop shadow. */
-export function Card({ title, actions, children, className }: CardProps) {
+export function Card({ title, actions, art, children, className }: CardProps) {
   return (
-    <div className={cx('syn-card', className)}>
+    <div className={cx('syn-card', art != null && 'syn-card--art', className)}>
+      {art != null && (
+        <span className="syn-card__art" aria-hidden>
+          {typeof art === 'string' ? <Icon name={art as IconName} size={64} /> : art}
+        </span>
+      )}
       {(title || actions) && (
         <div className="syn-card__header">
           {title && <h4 className="syn-card__title">{title}</h4>}

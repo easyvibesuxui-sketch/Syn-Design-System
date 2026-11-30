@@ -198,7 +198,11 @@ margin. `DrawerRow` is a full-width row with a Cultured hairline: `label` with a
 Cultured borders, 12px corners; `collapsible` adds the chevron (`defaultOpen`, or `open`/`onOpenChange`),
 `actions` adds header buttons. `Card` is the white inner widget ("Main Loss") with 12px corners and a soft
 shadow. Rule: a card's "open" chevron (an `IconButton` with `className="syn-card__open"`) shows only while
-the card is hovered or has focus inside; on touch screens it always shows. `Property` puts a 12px label (optional 12px `icon`) over its value; `variant="tile"` draws it in a Smoke
+the card is hovered or has focus inside; on touch screens it always shows.
+Rule "Card background icon": a card may carry one decorative line icon in its background (`art`: an icon name, drawn
+at 64px, or your own SVG). It sits in the middle of the card, across and down (about 64px in an 80px card), in
+Cultured (#F1F1F1), whole (never cropped) and not rotated; the content sits above it and screen readers skip it.
+`Property` puts a 12px label (optional 12px `icon`) over its value; `variant="tile"` draws it in a Smoke
 box with 8px corners.
 
 ## Tag
