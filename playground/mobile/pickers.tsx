@@ -248,9 +248,8 @@ export function StatusTiles({ value, onChange }: { value: string[]; onChange: (v
           return (
             <button key={s.value} type="button" className="m-tile" aria-pressed={on}
               onClick={() => onChange(on ? value.filter((x) => x !== s.value) : [...value, s.value])}>
-              <img className="m-tile__art" src={ART[s.value]} alt="" width={36} height={36} />
+              <span className="m-tile__art" aria-hidden="true" style={{ ['--art' as string]: `url("${ART[s.value]}")` }} />
               <span className="m-tile__label">{s.label}</span>
-              {on && <Icon name="check" size={20} className="m-tile__check" />}
             </button>
           );
         })}
