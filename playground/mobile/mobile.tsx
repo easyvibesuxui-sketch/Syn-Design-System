@@ -5,7 +5,7 @@ import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '../../src/styles/tokens.css';
 import '../../src/styles/base.css';
-import { Button, Icon, IconButton, Notification, OptionList, Segmented, Tag, TextField, type IconName, type SelectOption } from '../../src';
+import { Button, Icon, IconButton, Notification, OptionList, Segmented, TextField, type IconName, type SelectOption } from '../../src';
 import { cx } from '../../src/utils';
 import logo from './syniotec-logo.svg';
 import './mobile.css';
@@ -62,43 +62,29 @@ function machines(s: State) {
 
 /**
  * The Syn Select field (same classes as <Select>), but it opens a sheet instead of the inline list.
- * With several values the chosen ones sit as Syn chips inside the field; the arrow button opens the sheet.
+ * Several values follow Syn's Type Multiple: the first value inside the field plus a "+N" counter (`.syn-select__count`).
  */
-function SheetField({ label, value, placeholder = 'Choose', onOpen, expanded, hint, chips, onRemove }: {
-  label: string; value?: string; placeholder?: string; onOpen: () => void; expanded?: boolean; hint?: string;
-  chips?: SelectOption[]; onRemove?: (value: string) => void;
+function SheetField({ label, value, values, placeholder = 'Choose', onOpen, expanded, hint }: {
+  label: string; value?: string; values?: SelectOption[]; placeholder?: string; onOpen: () => void; expanded?: boolean; hint?: string;
 }) {
   const id = useId();
-  const hasChips = Boolean(chips?.length);
+  const shown = values?.length ? values[0].label : value;
+  const more = values && values.length > 1 ? values.length - 1 : 0;
   return (
-    <div className={cx('syn-field', 'syn-select', 'syn-field--lg', 'syn-field--outside', 'syn-field--no-label', (value || hasChips) && 'has-value', hasChips && 'm-field--chips', 'm-field')}>
+    <div className={cx('syn-field', 'syn-select', 'syn-field--lg', 'syn-field--outside', 'syn-field--no-label', values && 'syn-select--multiple', shown && 'has-value', 'm-field')}>
       <span id={`${id}-l`} className="syn-field__outer-label">{label}</span>
       <div className="syn-select__anchor">
-        {hasChips ? (
-          // A button cannot hold the chips' remove buttons, so the box is a plain container: a tap on it opens the sheet.
-          <div className="syn-field__box syn-select__trigger m-field__chipbox" onClick={onOpen}>
-            <span className="m-field__chips">
-              {chips!.map((c) => (
-                <span key={c.value} onClick={(e) => (e.target as HTMLElement).closest('.syn-tag__remove') && e.stopPropagation()}>
-                  <Tag variant="chip" removeLabel={`Remove ${c.label}`} onRemove={() => onRemove?.(c.value)}>{c.label}</Tag>
-                </span>
-              ))}
+        <button type="button" className="syn-field__box syn-select__trigger" aria-haspopup="dialog" aria-expanded={expanded}
+          aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={onOpen}>
+          <span className="syn-field__stack">
+            <span id={`${id}-v`} className={cx('syn-select__value', !shown && 'is-placeholder')}>
+              {shown ?? placeholder}
+              {more > 0 && <span className="syn-visually-hidden">{`, ${values!.slice(1).map((o) => o.label).join(', ')}`}</span>}
             </span>
-            <button type="button" className="m-field__open" aria-haspopup="dialog" aria-expanded={expanded}
-              aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={(e) => { e.stopPropagation(); onOpen(); }}>
-              <span id={`${id}-v`} className="syn-visually-hidden">{chips!.map((c) => c.label).join(', ')}</span>
-              <Icon name="next" size={20} className="m-field__next" />
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="syn-field__box syn-select__trigger" aria-haspopup="dialog" aria-expanded={expanded}
-            aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={onOpen}>
-            <span className="syn-field__stack">
-              <span id={`${id}-v`} className={cx('syn-select__value', !value && 'is-placeholder')}>{value ?? placeholder}</span>
-            </span>
-            <Icon name="next" size={20} className="m-field__next" />
-          </button>
-        )}
+          </span>
+          {more > 0 && <span className="syn-select__count" aria-hidden>+{more}</span>}
+          <Icon name="next" size={20} className="m-field__next" />
+        </button>
       </div>
       {hint && <p className="m-field__hint">{hint}</p>}
     </div>
@@ -244,8 +230,7 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
         </div>
         <SheetField label="Handover type" value={valueText('type', form)} onOpen={() => show({ kind: 'pick', k: 'type' })} expanded={pageKey === 'type' && !inFilters} />
         <SheetField label="Branch" value={valueText('branch', form)} onOpen={() => show({ kind: 'pick', k: 'branch' })} expanded={pageKey === 'branch' && !inFilters} />
-        <SheetField label="Equipment type" chips={EQUIP.filter((o) => form.equip.includes(o.value))}
-          onRemove={(v) => setForm({ ...form, equip: form.equip.filter((x) => x !== v) })}
+        <SheetField label="Equipment type" values={EQUIP.filter((o) => form.equip.includes(o.value))}
           onOpen={() => show({ kind: 'pick', k: 'equip' })} expanded={pageKey === 'equip' && !inFilters} />
         <Button variant="primary" size="lg" fullWidth onClick={() => say(`Showing ${labelOf('branch', form.branch) ?? 'all branches'}`)}>Show equipment</Button>
       </main>
@@ -287,8 +272,8 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
                     <SheetField label="Branch" value={valueText('branch', draft)} placeholder="Any branch" onOpen={() => push('branch')} />
                   </div>
                   <div className="m-fsec">
-                    <SheetField label="Equipment type" placeholder="Any type" chips={EQUIP.filter((o) => draft.equip.includes(o.value))}
-                      onRemove={(v) => setDraft({ ...draft, equip: draft.equip.filter((x) => x !== v) })} onOpen={() => push('equip')} />
+                    <SheetField label="Equipment type" placeholder="Any type" values={EQUIP.filter((o) => draft.equip.includes(o.value))}
+                      onOpen={() => push('equip')} />
                   </div>
                 </div>
                 <div className="m-sheet__foot">
@@ -318,7 +303,7 @@ function Notes({ open }: { open: (o: Open) => void }) {
   return (
     <aside className="m-notes" lang="ka">
       <h2>რა არის აქ</h2>
-      <p className="m-lead">ყველაფერი Syn ბიბლიოთეკიდანაა: ველი არის Syn Select-ის ველი, სია Syn OptionList, ძებნა TextField, ღილაკები Button და IconButton, ჩიპები Tag, ტიპის გადამრთველი Segmented, შეტყობინება Notification. ფერები, ზომები და შრიფტები tokens.css-დან.</p>
+      <p className="m-lead">ყველაფერი Syn ბიბლიოთეკიდანაა: ველი არის Syn Select-ის ველი, სია Syn OptionList, ძებნა TextField, ღილაკები Button და IconButton, რამდენიმე არჩევანი Select-ის Type Multiple წესით (პირველი მნიშვნელობა და "+N"), ტიპის გადამრთველი Segmented, შეტყობინება Notification. ფერები, ზომები და შრიფტები tokens.css-დან.</p>
       {card('1', 'ერთი არჩევანი, ძებნის გარეშე', 'Handover type: 3 ვარიანტი, ხატულა და ახსნა. დაჭერა ირჩევს და ხურავს.', { kind: 'pick', k: 'type' })}
       {card('2', 'ერთი არჩევანი, ძებნით', 'Branch: ზემოთ ძებნა, "Last used", მერე ყველა. ვერაფერი იპოვა → Syn-ის "Nothing found".', { kind: 'pick', k: 'branch' })}
       {card('3', 'რამდენიმე არჩევანი', 'Equipment type: Syn-ის checkbox სტრიქონები, ქვემოთ Clear და Apply · N, არჩეული ჩანს ჩიპებად.', { kind: 'pick', k: 'equip' })}

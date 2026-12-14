@@ -79,7 +79,6 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .m-sheet .syn-option:has(.syn-option__icon) { min-height: 80px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-12); }
 .m-phone .m-sheet .syn-option.is-selected .syn-option__icon { background: var(--syn-color-white-white); }
 /* Chip: 48px, round, 14 Medium Eerie, 1px Jet border. */
-.m-phone .syn-tag--chip:not(.m-field .syn-tag--chip) { height: 48px; padding: 0 var(--syn-space-12) 0 var(--syn-space-20); border-radius: 24px; border-color: var(--syn-color-secondary-jet); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
 /* Segmented: Cultured 56px track, 4px padding, 48px segments, 8px corners, 14 Medium; chosen Eerie with white text. */
 .m-phone .syn-segmented { display: flex; padding: var(--syn-space-4); border-radius: var(--syn-radius-element); background: var(--syn-color-grey-cultured); }
 .m-phone .syn-segmented__option { flex: 1; min-width: 0; height: var(--syn-size-control-md); padding: 0 var(--syn-space-8); border-radius: var(--syn-radius-element); background: transparent; font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
@@ -91,12 +90,6 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .m-filter .syn-icon-button { width: var(--syn-size-control-lg); height: var(--syn-size-control-lg); border-radius: var(--syn-radius-element); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet); color: var(--syn-color-black-eerie-black); }
 .m-phone .m-filter__on { padding: 0 var(--syn-space-16); gap: var(--syn-space-8); font: 600 14px/18px var(--syn-font-family-body); }
 
-/* Several values: Syn chips inside the field box (wrap; the box grows), the arrow button at the right. */
-.m-phone .m-field .m-field__chipbox { height: auto; min-height: var(--syn-size-control-lg); padding: var(--syn-space-10) var(--syn-space-12) var(--syn-space-10) var(--syn-space-10); align-items: center; cursor: pointer; }
-.m-field__chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--syn-space-8); }
-.m-field__chips > span { display: inline-flex; }
-.m-field__open { flex: none; display: grid; place-items: center; width: var(--syn-size-control-md); height: var(--syn-size-control-md); margin: calc(-1 * var(--syn-space-4)) calc(-1 * var(--syn-space-12)) calc(-1 * var(--syn-space-4)) 0; padding: 0; border: 0; border-radius: var(--syn-radius-element); background: transparent; color: var(--syn-color-black-eerie-black); cursor: pointer; }
-.m-field__open:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: -2px; }
 
 /* Notes */
 .m-notes { flex: 1 1 320px; min-width: 0; max-width: 560px; color: var(--syn-text-primary); }
@@ -113,3 +106,4 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 @media (max-width: 480px) {
   .m-phone { height: 760px; box-shadow: none; border-radius: var(--syn-radius-widget); }
 }
+
