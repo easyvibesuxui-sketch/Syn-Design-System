@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { StrictMode, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
@@ -58,20 +58,23 @@ function machines(s: State) {
 /* ------------------------------------------------------------------ pieces */
 
 /** The Syn Select field (same classes as <Select>), but it opens a sheet instead of the inline list. */
-function SheetField({ label, value, placeholder = 'Choose…', onOpen, expanded, push }: {
-  label: string; value?: string; placeholder?: string; onOpen: () => void; expanded?: boolean; push?: boolean;
+function SheetField({ label, value, placeholder = 'Choose', onOpen, expanded, hint }: {
+  label: string; value?: string; placeholder?: string; onOpen: () => void; expanded?: boolean; hint?: string;
 }) {
+  const id = useId();
   return (
-    <div className={cx('syn-field', 'syn-select', 'syn-field--lg', 'syn-select--label', value && 'has-value', 'm-field')}>
+    <div className={cx('syn-field', 'syn-select', 'syn-field--lg', 'syn-field--outside', 'syn-field--no-label', value && 'has-value', 'm-field')}>
+      <span id={`${id}-l`} className="syn-field__outer-label">{label}</span>
       <div className="syn-select__anchor">
-        <button type="button" className="syn-field__box syn-select__trigger" aria-haspopup="dialog" aria-expanded={expanded} data-field={label} onClick={onOpen}>
+        <button type="button" className="syn-field__box syn-select__trigger" aria-haspopup="dialog" aria-expanded={expanded}
+          aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={onOpen}>
           <span className="syn-field__stack">
-            <span className="syn-field__label">{label}</span>
-            <span className={cx('syn-select__value', !value && 'is-placeholder')}>{value ?? placeholder}</span>
+            <span id={`${id}-v`} className={cx('syn-select__value', !value && 'is-placeholder')}>{value ?? placeholder}</span>
           </span>
-          <span className="syn-select__chevron" aria-hidden><Icon name={push ? 'next' : 'chevron-down'} size={16} /></span>
+          <Icon name="next" size={20} className="m-field__next" />
         </button>
       </div>
+      {hint && <p className="m-field__hint">{hint}</p>}
     </div>
   );
 }
@@ -207,8 +210,9 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
             <p className="m-screen__hint">Choose what you hand over and where.</p>
           </div>
           <span className="m-filter">
-            <IconButton icon="filter" label={`Filters${count ? `, ${count} active` : ''}`} size="lg" variant="outline" aria-haspopup="dialog" onClick={() => show({ kind: 'filters', page: null })} />
-            {count > 0 && <span className="m-filter__badge" aria-hidden>{count}</span>}
+            {count > 0
+              ? <Button variant="primary" size="lg" iconStart="filter" className="m-filter__on" aria-label={`Filters, ${count} active`} aria-haspopup="dialog" onClick={() => show({ kind: 'filters', page: null })}>{count}</Button>
+              : <IconButton icon="filter" label="Filters" size="lg" variant="outline" aria-haspopup="dialog" onClick={() => show({ kind: 'filters', page: null })} />}
           </span>
         </div>
         <SheetField label="Handover type" value={valueText('type', form)} onOpen={() => show({ kind: 'pick', k: 'type' })} expanded={pageKey === 'type' && !inFilters} />
@@ -250,19 +254,17 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
                 <SheetHeader id="m-filters-title" title="Filters" onClose={close} />
                 <div className="m-sheet__body m-filters">
                   <div className="m-fsec">
-                    <h3 className="m-sec" id="m-type-h">Handover type</h3>
+                    <span className="syn-field__outer-label m-label" id="m-type-h">Handover type</span>
                     <div data-autofocus="" tabIndex={-1} className="m-seg-wrap">
                       <Segmented label="Handover type" value={draft.type} onChange={(v) => setDraft({ ...draft, type: v })}
                         options={TYPES.map((o) => ({ value: o.value, label: o.label }))} />
                     </div>
                   </div>
                   <div className="m-fsec">
-                    <h3 className="m-sec">Branch</h3>
-                    <SheetField label="Branch" value={valueText('branch', draft)} placeholder="Any" push onOpen={() => push('branch')} />
+                    <SheetField label="Branch" value={valueText('branch', draft)} placeholder="Any branch" onOpen={() => push('branch')} />
                   </div>
                   <div className="m-fsec">
-                    <h3 className="m-sec">Equipment type</h3>
-                    <SheetField label="Equipment type" value={draft.equip.length ? `${draft.equip.length} selected` : undefined} placeholder="Any" push onOpen={() => push('equip')} />
+                    <SheetField label="Equipment type" value={draft.equip.length ? `${draft.equip.length} selected` : undefined} placeholder="Any type" onOpen={() => push('equip')} />
                     {draft.equip.length > 0 && (
                       <div className="m-tags">
                         {draft.equip.map((v) => <Tag key={v} variant="chip" removeLabel={`Remove ${labelOf('equip', v)}`} onRemove={() => setDraft({ ...draft, equip: draft.equip.filter((x) => x !== v) })}>{labelOf('equip', v)}</Tag>)}
