@@ -48,7 +48,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-sec { margin: 0; font: var(--syn-type-text-body-s); color: var(--syn-color-secondary-jet); }
 /* In a sheet the list is the page, so it drops its box. */
 .m-sheet .syn-options { flex: none; box-shadow: none; padding: 0; }
-.m-sheet .syn-options__list { display: flex; flex-direction: column; gap: var(--syn-space-12); }
+.m-sheet .syn-options__list { display: flex; flex-direction: column; gap: var(--syn-space-4); }
 .m-sheet .syn-options__scroll { padding: 0; }
 .m-sheet .syn-option__text { gap: var(--syn-space-2); }
 .m-sheet__body.m-filters { gap: var(--syn-space-24); }
