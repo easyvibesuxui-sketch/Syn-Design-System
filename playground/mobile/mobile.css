@@ -164,6 +164,9 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-cal__day.is-today { box-shadow: inset 0 0 0 1px var(--syn-color-primary-candy-apple); }
 .m-cal__day[aria-pressed='true'] { background: var(--syn-color-black-eerie-black); color: var(--syn-color-light-snow); font: var(--syn-type-text-body-s); }
 .m-cal__day:disabled { color: var(--syn-color-disabled-gray-x); cursor: default; }
+/* Library range: the first day has a chevron after the number, the last one before it (Syn "Calendar large"). */
+.m-cal__day { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.m-cal__chev { flex: none; }
 .m-cal__day:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: 2px; }
 
 /* Time: Syn "Time Picker" wheels. 48px rows, five visible, the middle one in the Misty Rose band with Eerie Black lines. */

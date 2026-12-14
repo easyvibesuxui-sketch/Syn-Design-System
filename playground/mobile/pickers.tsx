@@ -134,7 +134,9 @@ export function DatePicker({ range, initial, onSave }: { range: boolean; initial
                         tabIndex={d === (sel.start ?? iso(t0)) ? 0 : -1}
                         {...(d === (sel.start ?? iso(t0)) ? { 'data-autofocus': '' } : {})}
                         onClick={() => pick(d)}>
+                        {band && isEnd && <Icon name="chevron-left" size={10} className="m-cal__chev" />}
                         {i + 1}
+                        {band && isStart && <Icon name="chevron-right" size={10} className="m-cal__chev" />}
                       </button>
                     </div>
                   );
