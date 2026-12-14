@@ -60,22 +60,45 @@ function machines(s: State) {
 
 /* ------------------------------------------------------------------ pieces */
 
-/** The Syn Select field (same classes as <Select>), but it opens a sheet instead of the inline list. */
-function SheetField({ label, value, placeholder = 'Choose', onOpen, expanded, hint }: {
+/**
+ * The Syn Select field (same classes as <Select>), but it opens a sheet instead of the inline list.
+ * With several values the chosen ones sit as Syn chips inside the field; the arrow button opens the sheet.
+ */
+function SheetField({ label, value, placeholder = 'Choose', onOpen, expanded, hint, chips, onRemove }: {
   label: string; value?: string; placeholder?: string; onOpen: () => void; expanded?: boolean; hint?: string;
+  chips?: SelectOption[]; onRemove?: (value: string) => void;
 }) {
   const id = useId();
+  const hasChips = Boolean(chips?.length);
   return (
-    <div className={cx('syn-field', 'syn-select', 'syn-field--lg', 'syn-field--outside', 'syn-field--no-label', value && 'has-value', 'm-field')}>
+    <div className={cx('syn-field', 'syn-select', 'syn-field--lg', 'syn-field--outside', 'syn-field--no-label', (value || hasChips) && 'has-value', hasChips && 'm-field--chips', 'm-field')}>
       <span id={`${id}-l`} className="syn-field__outer-label">{label}</span>
       <div className="syn-select__anchor">
-        <button type="button" className="syn-field__box syn-select__trigger" aria-haspopup="dialog" aria-expanded={expanded}
-          aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={onOpen}>
-          <span className="syn-field__stack">
-            <span id={`${id}-v`} className={cx('syn-select__value', !value && 'is-placeholder')}>{value ?? placeholder}</span>
-          </span>
-          <Icon name="next" size={20} className="m-field__next" />
-        </button>
+        {hasChips ? (
+          // A button cannot hold the chips' remove buttons, so the box is a plain container: a tap on it opens the sheet.
+          <div className="syn-field__box syn-select__trigger m-field__chipbox" onClick={onOpen}>
+            <span className="m-field__chips">
+              {chips!.map((c) => (
+                <span key={c.value} onClick={(e) => (e.target as HTMLElement).closest('.syn-tag__remove') && e.stopPropagation()}>
+                  <Tag variant="chip" removeLabel={`Remove ${c.label}`} onRemove={() => onRemove?.(c.value)}>{c.label}</Tag>
+                </span>
+              ))}
+            </span>
+            <button type="button" className="m-field__open" aria-haspopup="dialog" aria-expanded={expanded}
+              aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={(e) => { e.stopPropagation(); onOpen(); }}>
+              <span id={`${id}-v`} className="syn-visually-hidden">{chips!.map((c) => c.label).join(', ')}</span>
+              <Icon name="next" size={20} className="m-field__next" />
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="syn-field__box syn-select__trigger" aria-haspopup="dialog" aria-expanded={expanded}
+            aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={onOpen}>
+            <span className="syn-field__stack">
+              <span id={`${id}-v`} className={cx('syn-select__value', !value && 'is-placeholder')}>{value ?? placeholder}</span>
+            </span>
+            <Icon name="next" size={20} className="m-field__next" />
+          </button>
+        )}
       </div>
       {hint && <p className="m-field__hint">{hint}</p>}
     </div>
@@ -220,14 +243,9 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
         </div>
         <SheetField label="Handover type" value={valueText('type', form)} onOpen={() => show({ kind: 'pick', k: 'type' })} expanded={pageKey === 'type' && !inFilters} />
         <SheetField label="Branch" value={valueText('branch', form)} onOpen={() => show({ kind: 'pick', k: 'branch' })} expanded={pageKey === 'branch' && !inFilters} />
-        <div>
-          <SheetField label="Equipment type" value={form.equip.length ? `${form.equip.length} selected` : undefined} onOpen={() => show({ kind: 'pick', k: 'equip' })} expanded={pageKey === 'equip' && !inFilters} />
-          {form.equip.length > 0 && (
-            <div className="m-tags">
-              {form.equip.map((v) => <Tag key={v} variant="chip" removeLabel={`Remove ${labelOf('equip', v)}`} onRemove={() => setForm({ ...form, equip: form.equip.filter((x) => x !== v) })}>{labelOf('equip', v)}</Tag>)}
-            </div>
-          )}
-        </div>
+        <SheetField label="Equipment type" chips={EQUIP.filter((o) => form.equip.includes(o.value))}
+          onRemove={(v) => setForm({ ...form, equip: form.equip.filter((x) => x !== v) })}
+          onOpen={() => show({ kind: 'pick', k: 'equip' })} expanded={pageKey === 'equip' && !inFilters} />
         <Button variant="primary" size="lg" fullWidth onClick={() => say(`Showing ${labelOf('branch', form.branch) ?? 'all branches'}`)}>Show equipment</Button>
       </main>
 
@@ -268,12 +286,8 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
                     <SheetField label="Branch" value={valueText('branch', draft)} placeholder="Any branch" onOpen={() => push('branch')} />
                   </div>
                   <div className="m-fsec">
-                    <SheetField label="Equipment type" value={draft.equip.length ? `${draft.equip.length} selected` : undefined} placeholder="Any type" onOpen={() => push('equip')} />
-                    {draft.equip.length > 0 && (
-                      <div className="m-tags">
-                        {draft.equip.map((v) => <Tag key={v} variant="chip" removeLabel={`Remove ${labelOf('equip', v)}`} onRemove={() => setDraft({ ...draft, equip: draft.equip.filter((x) => x !== v) })}>{labelOf('equip', v)}</Tag>)}
-                      </div>
-                    )}
+                    <SheetField label="Equipment type" placeholder="Any type" chips={EQUIP.filter((o) => draft.equip.includes(o.value))}
+                      onRemove={(v) => setDraft({ ...draft, equip: draft.equip.filter((x) => x !== v) })} onOpen={() => push('equip')} />
                   </div>
                 </div>
                 <div className="m-sheet__foot">

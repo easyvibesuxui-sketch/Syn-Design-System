@@ -16,9 +16,9 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-appbar { position: relative; display: flex; justify-content: center; align-items: center; height: 72px; }
 .m-appbar__back { position: absolute; left: var(--syn-space-12); color: var(--syn-color-grey-cultured); background: transparent; }
 .m-appbar__brand { display: flex; flex-direction: column; align-items: center; gap: var(--syn-space-4); font: var(--syn-type-titles-title-4); color: var(--syn-color-grey-cultured); }
-.m-screen { position: absolute; inset: 120px 0 0; display: flex; flex-direction: column; gap: var(--syn-space-16); padding: var(--syn-space-24) var(--syn-space-16);
+.m-screen { position: absolute; inset: 120px 0 0; display: flex; flex-direction: column; gap: var(--syn-space-24); padding: var(--syn-space-24) var(--syn-space-16);
   background: var(--syn-color-white-white); border-radius: var(--syn-radius-drawer) var(--syn-radius-drawer) 0 0; overflow: auto; }
-.m-screen__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--syn-space-12); padding: 0 var(--syn-space-8); }
+.m-screen__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--syn-space-12); }
 .m-screen__title { margin: 0 0 var(--syn-space-4); font: var(--syn-type-titles-title-3); color: var(--syn-text-primary); }
 .m-screen__hint { margin: 0; font: var(--syn-type-text-body-xs); color: var(--syn-color-secondary-jet); }
 .m-filter { position: relative; flex: none; }
@@ -27,27 +27,30 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 /* Sheet */
 .m-scrim { position: absolute; inset: 0; z-index: 5; background: var(--syn-surface-overlay); opacity: 0; pointer-events: none; transition: opacity var(--syn-duration-base) ease; }
 .m-scrim.is-open { opacity: 1; pointer-events: auto; }
-.m-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; max-height: calc(100% - 56px);
+.m-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; max-height: calc(100% - 52px);
   background: var(--syn-color-white-white); border-radius: var(--syn-radius-drawer) var(--syn-radius-drawer) 0 0; box-shadow: var(--syn-shadow-float);
   transition: transform var(--syn-duration-base) ease; }
-.m-sheet.is-tall { height: calc(100% - 56px); }
-.m-sheet__grab { flex: none; display: grid; place-items: center; height: 24px; cursor: grab; touch-action: none; }
-.m-sheet__grab span { width: 40px; height: 4px; border-radius: var(--syn-radius-full); background: var(--syn-color-secondary-silver-chalince); }
+.m-sheet.is-tall { height: calc(100% - 52px); }
+.m-sheet__grab { flex: none; display: grid; place-items: center; height: 20px; cursor: grab; touch-action: none; }
+.m-sheet__grab span { width: 40px; height: 4px; border-radius: var(--syn-radius-xs); background: var(--syn-color-secondary-silver-chalince); }
 .m-view { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .m-view.in-right { animation: m-in-right var(--syn-duration-base) ease; }
 .m-view.in-left { animation: m-in-left var(--syn-duration-base) ease; }
 @keyframes m-in-right { from { transform: translateX(32px); opacity: 0; } }
 @keyframes m-in-left { from { transform: translateX(-32px); opacity: 0; } }
-.m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-8); padding: var(--syn-space-4) var(--syn-space-12) var(--syn-space-12) var(--syn-space-16); }
+.m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-12); height: var(--syn-size-control-md); padding: 0 var(--syn-space-16); margin-bottom: var(--syn-space-24); }
 .m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-5); color: var(--syn-color-black-eerie-black); }
-.m-sheet__search { flex: none; padding: 0 var(--syn-space-16) var(--syn-space-8); }
-.m-sheet__body { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--syn-space-16) var(--syn-space-16); outline: none; }
-.m-sheet__foot { flex: none; display: flex; justify-content: space-between; align-items: center; gap: var(--syn-space-12);
-  padding: var(--syn-space-12) var(--syn-space-16) var(--syn-space-24); border-top: 1px solid var(--syn-color-grey-cultured); }
-.m-sec { margin: var(--syn-space-16) 0 var(--syn-space-8); font: var(--syn-type-text-body-s); color: var(--syn-color-secondary-jet); }
+.m-sheet__search { flex: none; padding: 0 var(--syn-space-16) var(--syn-space-12); }
+.m-sheet__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--syn-space-12); padding: 0 var(--syn-space-16) var(--syn-space-24); outline: none; }
+.m-sheet__foot { flex: none; display: flex; justify-content: space-between; align-items: center; gap: var(--syn-space-16);
+  padding: var(--syn-space-12) var(--syn-space-16) 34px; border-top: 1px solid var(--syn-color-grey-cultured); }
+.m-sec { margin: 0; font: var(--syn-type-text-body-s); color: var(--syn-color-secondary-jet); }
 /* In a sheet the list is the page, so it drops its box. */
-.m-sheet .syn-options { box-shadow: none; padding: 0; }
-.m-filters .m-fsec + .m-fsec { border-top: 1px solid var(--syn-color-grey-cultured); margin-top: var(--syn-space-16); }
+.m-sheet .syn-options { flex: none; box-shadow: none; padding: 0; }
+.m-sheet .syn-options__list { display: flex; flex-direction: column; gap: var(--syn-space-12); }
+.m-sheet .syn-options__scroll { padding: 0; }
+.m-sheet .syn-option__text { gap: var(--syn-space-2); }
+.m-sheet__body.m-filters { gap: var(--syn-space-24); }
 .m-seg-wrap { outline: none; }
 .m-toast { position: absolute; left: var(--syn-space-16); right: var(--syn-space-16); bottom: var(--syn-space-24); z-index: 9; }
 .m-toast > * { width: 100%; box-sizing: border-box; }
@@ -55,13 +58,13 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 /* Figma "Mobile elements from Syn" (DS page 8526:3953) on top of the Syn components. */
 /* Field row: label 14 Medium Eerie above, 56px box, value 16 Medium Eerie, placeholder 16 Regular Jet, next icon 20. */
 .m-phone .m-field .syn-field__outer-label, .m-phone .m-label { display: block; margin-bottom: var(--syn-space-8); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
-.m-phone .m-field .syn-field__box { height: var(--syn-size-control-lg); padding: 0 var(--syn-space-16); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet); border-radius: var(--syn-radius-element); }
+.m-phone .m-field .syn-field__box { height: var(--syn-size-control-lg); padding: var(--syn-space-8) var(--syn-space-12) var(--syn-space-8) var(--syn-space-16); gap: var(--syn-space-12); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet); border-radius: var(--syn-radius-element); }
 .m-phone .m-field .syn-select__value { font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
 .m-phone .m-field .syn-select__value.is-placeholder { font: var(--syn-type-text-body-m-2); color: var(--syn-color-secondary-jet); }
 .m-field__next { flex: none; color: var(--syn-color-black-eerie-black); }
 .m-field__hint { margin: var(--syn-space-8) 0 0; font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
 /* Search field: 56px, 16 Regular, placeholder Jet. */
-.m-phone .m-sheet__search .syn-field { --field-rest: var(--syn-type-text-body-m-2); --field-value: var(--syn-type-text-body-m-2); }
+.m-phone .m-sheet__search .syn-field { --field-rest: var(--syn-type-text-body-m-2); --field-value: var(--syn-type-text-body-m-2); --field-pad-left: var(--syn-space-16); --field-gap: var(--syn-space-12); }
 .m-phone .m-sheet__search .syn-field__input::placeholder { color: var(--syn-color-secondary-jet); }
 /* Option row: 66px, 12/16 padding, label 16 Medium Eerie (SemiBold when chosen), helper 14 Regular Jet. */
 .m-phone .m-sheet .syn-option { min-height: 66px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-12); }
@@ -73,10 +76,10 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .m-sheet .syn-option__check { order: 1; margin-left: auto; }
 /* Airbnb-style picture tile before each option: 56px, 12px corners, Cultured, the Syn icon at 24. */
 .m-phone .m-sheet .syn-option__icon { flex: none; box-sizing: border-box; width: 56px; height: 56px; padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-color-grey-cultured); color: var(--syn-color-black-eerie-black); }
-.m-phone .m-sheet .syn-option:has(.syn-option__icon) { min-height: 80px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-16); }
+.m-phone .m-sheet .syn-option:has(.syn-option__icon) { min-height: 80px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-12); }
 .m-phone .m-sheet .syn-option.is-selected .syn-option__icon { background: var(--syn-color-white-white); }
 /* Chip: 48px, round, 14 Medium Eerie, 1px Jet border. */
-.m-phone .syn-tag--chip { height: 48px; padding: 0 var(--syn-space-12) 0 var(--syn-space-20); border-radius: 24px; border-color: var(--syn-color-secondary-jet); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+.m-phone .syn-tag--chip:not(.m-field .syn-tag--chip) { height: 48px; padding: 0 var(--syn-space-12) 0 var(--syn-space-20); border-radius: 24px; border-color: var(--syn-color-secondary-jet); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
 /* Segmented: Cultured 56px track, 4px padding, 48px segments, 8px corners, 14 Medium; chosen Eerie with white text. */
 .m-phone .syn-segmented { display: flex; padding: var(--syn-space-4); border-radius: var(--syn-radius-element); background: var(--syn-color-grey-cultured); }
 .m-phone .syn-segmented__option { flex: 1; min-width: 0; height: var(--syn-size-control-md); padding: 0 var(--syn-space-8); border-radius: var(--syn-radius-element); background: transparent; font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
@@ -87,6 +90,13 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 /* Filter button: 56 outline; active is Eerie with the count in 14 SemiBold white. */
 .m-phone .m-filter .syn-icon-button { width: var(--syn-size-control-lg); height: var(--syn-size-control-lg); border-radius: var(--syn-radius-element); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet); color: var(--syn-color-black-eerie-black); }
 .m-phone .m-filter__on { padding: 0 var(--syn-space-16); gap: var(--syn-space-8); font: 600 14px/18px var(--syn-font-family-body); }
+
+/* Several values: Syn chips inside the field box (wrap; the box grows), the arrow button at the right. */
+.m-phone .m-field .m-field__chipbox { height: auto; min-height: var(--syn-size-control-lg); padding: var(--syn-space-10) var(--syn-space-12) var(--syn-space-10) var(--syn-space-10); align-items: center; cursor: pointer; }
+.m-field__chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--syn-space-8); }
+.m-field__chips > span { display: inline-flex; }
+.m-field__open { flex: none; display: grid; place-items: center; width: var(--syn-size-control-md); height: var(--syn-size-control-md); margin: calc(-1 * var(--syn-space-4)) calc(-1 * var(--syn-space-12)) calc(-1 * var(--syn-space-4)) 0; padding: 0; border: 0; border-radius: var(--syn-radius-element); background: transparent; color: var(--syn-color-black-eerie-black); cursor: pointer; }
+.m-field__open:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: -2px; }
 
 /* Notes */
 .m-notes { flex: 1 1 320px; min-width: 0; max-width: 560px; color: var(--syn-text-primary); }
