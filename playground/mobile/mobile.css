@@ -39,7 +39,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 @keyframes m-in-right { from { transform: translateX(32px); opacity: 0; } }
 @keyframes m-in-left { from { transform: translateX(-32px); opacity: 0; } }
 .m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-8); padding: var(--syn-space-4) var(--syn-space-12) var(--syn-space-12) var(--syn-space-16); }
-.m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-1); color: var(--syn-color-black-eerie-black); }
+.m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-5); color: var(--syn-color-black-eerie-black); }
 .m-sheet__search { flex: none; padding: 0 var(--syn-space-16) var(--syn-space-8); }
 .m-sheet__body { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--syn-space-16) var(--syn-space-16); outline: none; }
 .m-sheet__foot { flex: none; display: flex; justify-content: space-between; align-items: center; gap: var(--syn-space-12);
