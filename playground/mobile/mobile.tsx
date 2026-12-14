@@ -1,196 +1,46 @@
-import { StrictMode, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { StrictMode, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '../../src/styles/tokens.css';
 import '../../src/styles/base.css';
-import { Button, Icon, IconButton, Notification, OptionList, Segmented, TextField, type IconName, type SelectOption } from '../../src';
+import { Button, IconButton, Notification, Segmented, Slider, Tabs } from '../../src';
 import { cx } from '../../src/utils';
 import logo from './syniotec-logo.svg';
 import './mobile.css';
+import { activeCount, chosen, display, EMPTY, FIELDS, machines, NEAREST, NEARBY, TYPES, type Key, type Values } from './data';
+import { DatePicker, ListPicker, StatusTiles, TimePicker } from './pickers';
+import { Sheet, SheetField, SheetFoot, SheetHeader } from './ui';
 
-/* ------------------------------------------------------------------ data */
+/* ------------------------------------------------------------------ modes */
 
-const TYPES: SelectOption[] = [
-  { value: 'out', label: 'Hand out', description: 'Equipment leaves the branch', icon: 'check-out' },
-  { value: 'in', label: 'Hand in', description: 'Equipment comes back', icon: 'check-in' },
-  { value: 'tr', label: 'Transfer', description: 'Move between two branches', icon: 'nav-transportation' },
+type Mode = 'filters' | 'dropdown' | 'date' | 'time' | 'location' | 'inline';
+const MODES: Array<{ id: Mode; label: string; title: string; hint: string; keys: Key[] }> = [
+  { id: 'filters', label: 'Filters', title: 'Equipment', hint: 'All filters on one page', keys: [] },
+  { id: 'dropdown', label: 'Dropdown', title: 'Dropdown', hint: 'One value, search, several values', keys: ['warehouse', 'branch', 'category'] },
+  { id: 'date', label: 'Date picker', title: 'Date picker', hint: 'One day or a period', keys: ['date', 'period'] },
+  { id: 'time', label: 'Time picker', title: 'Time picker', hint: 'One time or a window', keys: ['time', 'slot'] },
+  { id: 'location', label: 'Location', title: 'Location', hint: 'Place search and a radius', keys: ['location'] },
+  { id: 'inline', label: 'On the page', title: 'On the page', hint: 'Few choices: no sheet at all', keys: [] },
 ];
-const BRANCH_DATA: Array<[string, string, string, number]> = [
-  ['ber', 'Berlin Hauptbahnhof', 'Invalidenstraße 10', 214], ['ham', 'Hamburg Hafen', 'Am Sandtorkai 5', 168],
-  ['muc', 'München Nord', 'Ingolstädter Str. 44', 131], ['fra', 'Frankfurt Ost', 'Hanauer Landstr. 120', 97],
-  ['kol', 'Köln Süd', 'Bonner Str. 210', 88], ['stu', 'Stuttgart Mitte', 'Heilbronner Str. 7', 76],
-  ['lei', 'Leipzig West', 'Merseburger Str. 33', 64], ['dre', 'Dresden Neustadt', 'Hansastraße 2', 51],
-  ['han', 'Hannover Messe', 'Messeschnellweg 1', 49], ['nue', 'Nürnberg Hafen', 'Hafenstraße 18', 42],
-];
-const BRANCHES: SelectOption[] = BRANCH_DATA.map(([value, label, street, n]) => ({ value, label, description: `${street} · ${n} machines`, icon: 'nav-warehouse' }));
-/** Airbnb's "Nearby" row: the branch closest to the phone (simulated here). */
-const NEARBY: SelectOption = { value: 'near', label: 'Nearest branch', description: 'Use my location', icon: 'gps-location-default' };
-const NEAREST = 'muc';
-const BRANCH_N = Object.fromEntries(BRANCH_DATA.map(([v, , , n]) => [v, n]));
-const EQUIP_DATA: Array<[string, string, string, number, IconName]> = [
-  ['exc', 'Excavators', '1.5 – 35 t', 86, 'equipment'], ['whl', 'Wheel loaders', '', 32, 'equipment'], ['dmp', 'Dumpers', '', 41, 'truck'],
-  ['rol', 'Rollers', 'Single and tandem', 27, 'equipment'], ['tel', 'Telehandlers', 'Up to 18 m', 19, 'equipment'],
-  ['aer', 'Aerial platforms', 'Scissor and boom', 53, 'equipment'], ['gen', 'Generators', '20 – 500 kVA', 64, 'charged'],
-  ['cmp', 'Compressors', '', 12, 'maintenance'], ['cra', 'Mini cranes', '', 6, 'equipment'],
-];
-const EQUIP: SelectOption[] = EQUIP_DATA.map(([value, label, sub, n, icon]) => ({ value, label, description: `${sub ? sub + ' · ' : ''}${n} available`, icon }));
-const EQUIP_N = Object.fromEntries(EQUIP_DATA.map(([v, , , n]) => [v, n]));
 
-type Key = 'type' | 'branch' | 'equip';
-interface Picker { title: string; label: string; options: SelectOption[]; multiple?: boolean; search?: string; recent?: string[]; section?: string }
-const PICKERS: Record<Key, Picker> = {
-  type: { title: 'Handover type', label: 'Handover type', options: TYPES },
-  branch: { title: 'Which branch?', label: 'Branch', options: BRANCHES, search: 'Search branch or city', recent: ['ber', 'ham'], section: 'All branches' },
-  equip: { title: 'What equipment?', label: 'Equipment type', options: EQUIP, multiple: true, search: 'Search type', section: 'All types' },
-};
-
-interface State { type: string; branch?: string; equip: string[] }
-const EMPTY: State = { type: 'out', branch: undefined, equip: [] };
-const labelOf = (k: Key, v?: string) => PICKERS[k].options.find((o) => o.value === v)?.label;
-const valueText = (k: Key, s: State) => (k === 'equip' ? (s.equip.length ? s.equip.map((v) => labelOf('equip', v)).join(', ') : undefined) : labelOf(k, s[k]));
-const activeCount = (s: State) => (s.branch ? 1 : 0) + (s.equip.length ? 1 : 0) + (s.type !== 'out' ? 1 : 0);
-function machines(s: State) {
-  let n = s.equip.length ? s.equip.reduce((a, v) => a + EQUIP_N[v], 0) : 340;
-  if (s.branch) n = Math.max(1, Math.round((n * BRANCH_N[s.branch]) / 980));
-  if (s.type === 'tr') n = Math.round(n * 0.4);
-  return n;
-}
-
-/* ------------------------------------------------------------------ pieces */
-
-/**
- * The Syn Select field (same classes as <Select>), but it opens a sheet instead of the inline list.
- * Several values follow Syn's Type Multiple: the first value inside the field plus a "+N" counter (`.syn-select__count`).
- */
-function SheetField({ label, value, values, placeholder = 'Choose', onOpen, expanded, hint }: {
-  label: string; value?: string; values?: SelectOption[]; placeholder?: string; onOpen: () => void; expanded?: boolean; hint?: string;
-}) {
-  const id = useId();
-  const shown = values?.length ? values[0].label : value;
-  const more = values && values.length > 1 ? values.length - 1 : 0;
-  return (
-    <div className={cx('syn-field', 'syn-select', 'syn-field--lg', 'syn-field--outside', 'syn-field--no-label', values && 'syn-select--multiple', shown && 'has-value', 'm-field')}>
-      <span id={`${id}-l`} className="syn-field__outer-label">{label}</span>
-      <div className="syn-select__anchor">
-        <button type="button" className="syn-field__box syn-select__trigger" aria-haspopup="dialog" aria-expanded={expanded}
-          aria-labelledby={`${id}-l ${id}-v`} data-field={label} onClick={onOpen}>
-          <span className="syn-field__stack">
-            <span id={`${id}-v`} className={cx('syn-select__value', !shown && 'is-placeholder')}>
-              {shown ?? placeholder}
-              {more > 0 && <span className="syn-visually-hidden">{`, ${values!.slice(1).map((o) => o.label).join(', ')}`}</span>}
-            </span>
-          </span>
-          {more > 0 && <span className="syn-select__count" aria-hidden>+{more}</span>}
-          <Icon name="next" size={20} className="m-field__next" />
-        </button>
-      </div>
-      {hint && <p className="m-field__hint">{hint}</p>}
-    </div>
-  );
-}
-
-/** Bottom sheet: one per screen. Scrim, 48px top corners, grab handle, focus kept inside, Escape handled by the owner. */
-function Sheet({ open, tall, labelledBy, onClose, onEscape, children }: {
-  open: boolean; tall?: boolean; labelledBy: string; onClose: () => void; onEscape: () => void; children: ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState(0);
-  const start = useRef<number | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    const id = requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(id);
-  }, [open, labelledBy]);
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); onEscape(); return; }
-    if (e.key !== 'Tab' || !ref.current) return;
-    const f = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled),input,[tabindex="0"]')].filter((el) => el.offsetParent);
-    if (!f.length) return;
-    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-  };
-  return (
-    <>
-      <div className={cx('m-scrim', open && 'is-open')} onClick={onClose} aria-hidden />
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={labelledBy} hidden={!open} onKeyDown={onKey}
-        className={cx('m-sheet', open && 'is-open', tall && 'is-tall')} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
-        <div className="m-sheet__grab"
-          onPointerDown={(e) => { start.current = e.clientY; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
-          onPointerMove={(e) => start.current !== null && setDrag(Math.max(0, e.clientY - start.current))}
-          onPointerUp={() => { start.current = null; if (drag > 110) onClose(); setDrag(0); }}>
-          <span />
-        </div>
-        {children}
-      </div>
-    </>
-  );
-}
-
-/**
- * One rule for every sheet: no X. A sheet closes with a drag down, a tap on the dimmed screen, Back / Esc, or its
- * footer button. For keyboard and screen-reader users a "Close" button stays in the tab order and shows only on focus.
- */
-function SheetHeader({ id, title, onBack, onClose }: { id: string; title: string; onBack?: () => void; onClose: () => void }) {
-  return (
-    <div className="m-sheet__head">
-      {onBack && <IconButton icon="back" label="Back to filters" size="md" onClick={onBack} />}
-      <h2 id={id} className="m-sheet__title">{title}</h2>
-      <Button variant="secondary" size="sm" className="m-sheet__sr-close" onClick={onClose}>Close</Button>
-    </div>
-  );
-}
-
-/** The list page of a sheet: search, "Last used", the Syn OptionList, and Clear / Apply for several values. */
-function PickPage({ k, state, onPick, onApply, done }: { k: Key; state: State; onPick: (v: string) => void; onApply: (vals: string[]) => void; done: string }) {
-  const p = PICKERS[k];
-  const [q, setQ] = useState('');
-  const [draft, setDraft] = useState<string[]>(state.equip);
-  const query = q.trim().toLowerCase();
-  const found = useMemo(() => p.options.filter((o) => !query || `${o.label} ${o.description ?? ''}`.toLowerCase().includes(query)), [p, query]);
-  const recent = !query && p.recent ? [...(k === 'branch' ? [NEARBY] : []), ...p.options.filter((o) => p.recent!.includes(o.value))] : [];
-  const rest = recent.length ? found.filter((o) => !p.recent!.includes(o.value)) : found;
-  const list = (options: SelectOption[], label: string) => (
-    <OptionList options={options} label={label} maxHeight={10000} multiple={p.multiple}
-      value={k === 'equip' ? undefined : state[k]} onSelect={onPick} values={draft} onValuesChange={setDraft}
-      emptyTitle={<><b>Nothing</b> found</>} emptyHint={<>Try <b>another name</b> or city</>} />
-  );
-  return (
-    <>
-      {p.search && (
-        <div className="m-sheet__search">
-          <TextField label={p.search} hideLabel iconStart="search" size="lg" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} data-autofocus="" />
-        </div>
-      )}
-      <div className="m-sheet__body" {...(!p.search ? { 'data-autofocus': '', tabIndex: -1 } : {})}>
-        {recent.length > 0 && <><h3 className="m-sec">Suggested</h3>{list(recent, 'Suggested')}</>}
-        {(recent.length > 0 || (p.section && !query)) && rest.length > 0 && <h3 className="m-sec">{p.section}</h3>}
-        {list(rest, p.title)}
-      </div>
-      {p.multiple && (
-        <div className="m-sheet__foot">
-          <Button variant="secondary" size="lg" disabled={!draft.length} onClick={() => setDraft([])}>Clear</Button>
-          <Button variant="primary" size="lg" onClick={() => onApply(draft)}>{done}{draft.length ? ` · ${draft.length}` : ''}</Button>
-        </div>
-      )}
-    </>
-  );
-}
+type Open = null | { kind: 'pick'; k: Key } | { kind: 'filters'; page: Key | null };
+const TALL = new Set<string>(['date', 'range']);
 
 /* ------------------------------------------------------------------ phone */
 
-type Open = null | { kind: 'pick'; k: Key } | { kind: 'filters'; page: Key | null };
-
-function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void> }) {
-  const [form, setForm] = useState<State>({ type: 'out', equip: ['exc', 'whl'] });
-  const [filters, setFilters] = useState<State>(EMPTY);
-  const [draft, setDraft] = useState<State>(EMPTY);
+function Phone({ mode, openRef }: { mode: Mode; openRef: MutableRefObject<(o: Open) => void> }) {
+  const m = MODES.find((x) => x.id === mode)!;
+  const [vals, setVals] = useState<Values>({ ...EMPTY, category: ['exc', 'whl'] });
+  const [filters, setFilters] = useState<Values>(EMPTY);
+  const [draft, setDraft] = useState<Values>(EMPTY);
   const [open, setOpen] = useState<Open>(null);
   const [anim, setAnim] = useState<'in-right' | 'in-left' | ''>('');
   const [toast, setToast] = useState<string | null>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const phone = useRef<HTMLDivElement>(null);
+  const toastT = useRef<number>();
 
   const show = (o: Open) => {
     lastFocus.current = document.activeElement as HTMLElement;
@@ -200,17 +50,60 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
   };
   openRef.current = show;
   const close = () => { setOpen(null); requestAnimationFrame(() => lastFocus.current?.focus({ preventScroll: true })); };
-  const say = (t: string) => { setToast(t); window.clearTimeout((say as any).t); (say as any).t = window.setTimeout(() => setToast(null), 1800); };
+  const say = (t: string) => { setToast(t); window.clearTimeout(toastT.current); toastT.current = window.setTimeout(() => setToast(null), 1800); };
   const push = (k: Key) => { setAnim('in-right'); setOpen({ kind: 'filters', page: k }); };
   const pop = (k?: Key) => {
     setAnim('in-left'); setOpen({ kind: 'filters', page: null });
-    requestAnimationFrame(() => phone.current?.querySelector<HTMLElement>(`.m-sheet [data-field="${k ? PICKERS[k].label : ''}"]`)?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => phone.current?.querySelector<HTMLElement>(`.m-sheet [data-field="${k ? FIELDS[k].label : ''}"]`)?.focus({ preventScroll: true }));
   };
+
+  useEffect(() => {
+    if (mode !== 'filters') return;
+    const t = window.setTimeout(() => show({ kind: 'filters', page: null }), 350);
+    return () => window.clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inFilters = open?.kind === 'filters';
   const pageKey: Key | null = open?.kind === 'pick' ? open.k : open?.kind === 'filters' ? open.page : null;
-  const count = activeCount(filters);
   const titleId = pageKey ? 'm-pick-title' : 'm-filters-title';
+  const count = activeCount(filters);
+  const cur = inFilters ? draft : vals;
+
+  /** Save one field: inside the filters sheet it goes back to the filters page, on the screen it closes the sheet. */
+  const commit = (k: Key, patch: Partial<Values>, wait = 0) => {
+    const next = { ...cur, ...patch };
+    if (inFilters) { setDraft(next); window.setTimeout(() => pop(k), wait); return; }
+    setVals(next);
+    window.setTimeout(() => {
+      close();
+      const shown = k === 'category' ? (next.category.length ? `${next.category.length} selected` : undefined) : display(k, next);
+      say(shown ? `${FIELDS[k].label}: ${shown}` : `${FIELDS[k].label} cleared`);
+    }, wait);
+  };
+
+  const page = (k: Key) => {
+    const f = FIELDS[k];
+    if (f.kind === 'list') {
+      return (
+        <ListPicker cfg={f.list!} title={f.title} value={cur[k as 'branch'] as string | undefined} values={cur.category}
+          done={inFilters ? 'Done' : 'Apply'}
+          onPick={(v) => commit(k, { [k]: v === NEARBY.value ? NEAREST : v }, 140)}
+          onApply={(category) => commit('category', { category })} />
+      );
+    }
+    if (f.kind === 'date') return <DatePicker range={false} initial={{ start: cur.date }} onSave={(r) => commit(k, { date: r.start })} />;
+    if (f.kind === 'range') return <DatePicker range initial={cur.period} onSave={(period) => commit(k, { period })} />;
+    if (f.kind === 'time') return <TimePicker range={false} initial={{ from: cur.time }} onSave={(r) => commit(k, { time: r.from })} />;
+    return <TimePicker range initial={cur.slot} onSave={(slot) => commit(k, { slot })} />;
+  };
+
+  const field = (k: Key, v: Values, onOpen: () => void, expanded?: boolean) => (
+    <SheetField key={k} label={FIELDS[k].label} placeholder={FIELDS[k].placeholder} icon={FIELDS[k].icon} onOpen={onOpen} expanded={expanded}
+      {...(k === 'category' ? { values: chosen(v) } : { value: display(k, v) })} />
+  );
+  const radius = (v: Values, set: (n: number) => void) => (
+    <Slider label="Radius" value={v.radius} onChange={set} min={5} max={200} step={5} format={(n) => `${n} km`} disabled={!v.location} />
+  );
 
   return (
     <div className="m-phone" ref={phone}>
@@ -222,121 +115,178 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
       <main className="m-screen">
         <div className="m-screen__head">
           <div>
-            <h1 className="m-screen__title">Start handover</h1>
-            <p className="m-screen__hint">Choose what you hand over and where.</p>
+            <h1 className="m-screen__title">{m.title}</h1>
+            <p className="m-screen__hint">{mode === 'filters' ? `${machines(filters)} machines` : m.hint}</p>
           </div>
-          <span className="m-filter">
-            {count > 0
-              ? <Button variant="primary" size="lg" iconStart="filter" className="m-filter__on" aria-label={`Filters, ${count} active`} aria-haspopup="dialog" onClick={() => show({ kind: 'filters', page: null })}>{count}</Button>
-              : <IconButton icon="filter" label="Filters" size="lg" variant="outline" aria-haspopup="dialog" onClick={() => show({ kind: 'filters', page: null })} />}
-          </span>
+          {mode === 'filters' && (
+            <span className="m-filter">
+              {count > 0
+                ? <Button variant="primary" size="lg" iconStart="filter" className="m-filter__on" aria-label={`Filters, ${count} active`} aria-haspopup="dialog" onClick={() => show({ kind: 'filters', page: null })}>{count}</Button>
+                : <IconButton icon="filter" label="Filters" size="lg" variant="outline" aria-haspopup="dialog" onClick={() => show({ kind: 'filters', page: null })} />}
+            </span>
+          )}
         </div>
-        <SheetField label="Handover type" value={valueText('type', form)} onOpen={() => show({ kind: 'pick', k: 'type' })} expanded={pageKey === 'type' && !inFilters} />
-        <SheetField label="Branch" value={valueText('branch', form)} onOpen={() => show({ kind: 'pick', k: 'branch' })} expanded={pageKey === 'branch' && !inFilters} />
-        <SheetField label="Equipment type" values={EQUIP.filter((o) => form.equip.includes(o.value))}
-          onOpen={() => show({ kind: 'pick', k: 'equip' })} expanded={pageKey === 'equip' && !inFilters} />
-        <Button variant="primary" size="lg" fullWidth onClick={() => say(`Showing ${labelOf('branch', form.branch) ?? 'all branches'}`)}>Show equipment</Button>
+        {m.keys.map((k) => field(k, vals, () => show({ kind: 'pick', k }), pageKey === k && !inFilters))}
+        {mode === 'location' && radius(vals, (radius) => setVals({ ...vals, radius }))}
+        {mode === 'inline' && (
+          <>
+            <div className="m-fsec">
+              <span className="m-label" id="m-type-h">Handover type</span>
+              <Segmented label="Handover type" value={vals.type} onChange={(type) => setVals({ ...vals, type })} options={TYPES.map((o) => ({ value: o.value, label: o.label }))} />
+            </div>
+            <StatusTiles value={vals.status} onChange={(status) => setVals({ ...vals, status })} />
+            <Slider label="Radius" value={vals.radius} onChange={(r) => setVals({ ...vals, radius: r })} min={5} max={200} step={5} format={(n) => `${n} km`} />
+          </>
+        )}
+        {mode === 'filters' && (
+          <div className="m-applied">
+            {count === 0 ? <p className="m-screen__hint">No filters yet. Tap the filter button.</p>
+              : (['branch', 'category', 'location', 'period', 'time', 'warehouse'] as Key[]).map((k) => {
+                const t = k === 'category' ? (filters.category.length ? chosen(filters).map((o) => o.label).join(', ') : undefined) : display(k, filters);
+                return t && <p key={k} className="m-applied__row"><span>{FIELDS[k].label}</span><b>{t}</b></p>;
+              })}
+          </div>
+        )}
       </main>
 
-      <Sheet open={open !== null} tall={inFilters} labelledBy={titleId} onClose={close}
+      <Sheet open={open !== null} tall={inFilters || (pageKey !== null && TALL.has(FIELDS[pageKey].kind))} labelledBy={titleId} onClose={close}
         onEscape={() => (inFilters && pageKey ? pop(pageKey) : close())}>
         {open && (
           <section key={`${open.kind}-${pageKey ?? 'main'}`} className={cx('m-view', anim)}>
             {pageKey ? (
               <>
-                <SheetHeader id="m-pick-title" title={PICKERS[pageKey].title} onBack={inFilters ? () => pop(pageKey) : undefined} onClose={close} />
-                <PickPage
-                  k={pageKey}
-                  state={inFilters ? draft : form}
-                  done={inFilters ? 'Done' : 'Apply'}
-                  onPick={(picked) => {
-                    const v = picked === NEARBY.value ? NEAREST : picked;
-                    if (inFilters) { setDraft({ ...draft, [pageKey]: v }); window.setTimeout(() => pop(pageKey), 140); }
-                    else { setForm({ ...form, [pageKey]: v }); window.setTimeout(() => { close(); say(`${labelOf(pageKey, v)} selected`); }, 140); }
-                  }}
-                  onApply={(vals) => {
-                    if (inFilters) { setDraft({ ...draft, equip: vals }); pop('equip'); }
-                    else { setForm({ ...form, equip: vals }); close(); say(vals.length ? `${vals.length} types applied` : 'Filter cleared'); }
-                  }}
-                />
+                <SheetHeader id="m-pick-title" title={FIELDS[pageKey].title} onBack={inFilters ? () => pop(pageKey) : undefined} onClose={close} />
+                {page(pageKey)}
               </>
             ) : (
               <>
                 <SheetHeader id="m-filters-title" title="Filters" onClose={close} />
-                <div className="m-sheet__body m-filters">
-                  <div className="m-fsec">
-                    <span className="syn-field__outer-label m-label" id="m-type-h">Handover type</span>
-                    <div data-autofocus="" tabIndex={-1} className="m-seg-wrap">
-                      <Segmented label="Handover type" value={draft.type} onChange={(v) => setDraft({ ...draft, type: v })}
-                        options={TYPES.map((o) => ({ value: o.value, label: o.label }))} />
-                    </div>
+                <div className="m-sheet__body m-filters" data-autofocus="" tabIndex={-1}>
+                  {field('branch', draft, () => push('branch'))}
+                  {field('category', draft, () => push('category'))}
+                  <div className="m-fsec m-fsec--loc">
+                    {field('location', draft, () => push('location'))}
+                    {radius(draft, (r) => setDraft({ ...draft, radius: r }))}
                   </div>
-                  <div className="m-fsec">
-                    <SheetField label="Branch" value={valueText('branch', draft)} placeholder="Any branch" onOpen={() => push('branch')} />
-                  </div>
-                  <div className="m-fsec">
-                    <SheetField label="Equipment type" placeholder="Any type" values={EQUIP.filter((o) => draft.equip.includes(o.value))}
-                      onOpen={() => push('equip')} />
-                  </div>
+                  {field('period', draft, () => push('period'))}
+                  {field('time', draft, () => push('time'))}
+                  <StatusTiles value={draft.status} onChange={(status) => setDraft({ ...draft, status })} />
+                  {field('warehouse', draft, () => push('warehouse'))}
                 </div>
-                <div className="m-sheet__foot">
-                  <Button variant="secondary" size="lg" disabled={!activeCount(draft)} onClick={() => setDraft(EMPTY)}>Clear all</Button>
-                  <Button variant="primary" size="lg" onClick={() => { setFilters(draft); close(); say(`Showing ${machines(draft)} machines`); }}>Show {machines(draft)} machines</Button>
-                </div>
+                <SheetFoot clear="Clear all" clearDisabled={!activeCount(draft)} onClear={() => setDraft(EMPTY)}
+                  action={`Show ${machines(draft)} machines`} onAction={() => { setFilters(draft); close(); say(`Showing ${machines(draft)} machines`); }} />
               </>
             )}
           </section>
         )}
       </Sheet>
-      {toast && <div className="m-toast"><Notification tone="success" variant="toast">{toast}</Notification></div>}
+      {toast && <div className="m-toast" role="status"><Notification tone="success" variant="toast">{toast}</Notification></div>}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ notes */
+
+const NOTES: Record<Mode, { lead: string; cards: Array<[string, string, Open?]> }> = {
+  filters: {
+    lead: 'ყველა ელემენტი ერთ ფილტრების ფურცელზე, შენი RAM Filters გვერდის მიხედვით (ჯგუფებს შორის 32, ქვემოთ Clear all და Show N machines, ორი თანაბარი ნახევარი). ველზე დაჭერა მეორე ფურცელს არ ხსნის: გვერდი იმავე ფურცელში გადადის, ← ან Esc აბრუნებს.',
+    cards: [
+      ['Branch', 'სია ძებნით, Suggested (უახლოესი და ბოლოს გამოყენებული), მერე ყველა.', { kind: 'filters', page: 'branch' }],
+      ['Category', 'რამდენიმე არჩევანი: ველში პირველი და "+N", გვერდზე Clear / Done · N.', { kind: 'filters', page: 'category' }],
+      ['Location + Radius', 'ადგილის ძებნა გვერდზე, რადიუსი Syn Slider-ით პირდაპირ ფილტრებში. ადგილის გარეშე რადიუსი გამორთულია.', { kind: 'filters', page: 'location' }],
+      ['Rental period', 'კალენდარი პერიოდისთვის, იმავე ფურცელში.', { kind: 'filters', page: 'period' }],
+      ['Pick-up time', 'საათის ბორბლები, იმავე ფურცელში.', { kind: 'filters', page: 'time' }],
+      ['Status', 'ორი ფილა (Active / Inactive) პირდაპირ გვერდზე, ფურცლის გარეშე.'],
+      ['Warehouse', 'მოკლე სია ძებნის გარეშე: დაჭერა ირჩევს და ბრუნდება.', { kind: 'filters', page: 'warehouse' }],
+    ],
+  },
+  dropdown: {
+    lead: 'Dropdown სამი სახით. ველი Syn Select-ის ველია, სია Syn OptionList. ეკრანიდან იხსნება ქვემოდან ფურცელი; ფილტრებში იგივე გვერდი ფურცლის შიგნით.',
+    cards: [
+      ['ერთი, ძებნის გარეშე', 'Warehouse: ≤ 7 ვარიანტი. დაჭერა ირჩევს და ხურავს, ღილაკი არ სჭირდება.', { kind: 'pick', k: 'warehouse' }],
+      ['ერთი, ძებნით', 'Branch: ძებნა ზემოთ, Suggested, მერე ყველა. ვერაფერი იპოვა → Syn-ის "Nothing found".', { kind: 'pick', k: 'branch' }],
+      ['რამდენიმე', 'Category: checkbox მარჯვნივ, ქვემოთ Clear და Apply · N. ველში პირველი და "+N" (Type Multiple).', { kind: 'pick', k: 'category' }],
+    ],
+  },
+  date: {
+    lead: 'Syn Date Picker Calendar, Airbnb-ის წესით: ზემოთ სწრაფი არჩევანი, თვეები ერთმანეთის ქვეშ (გადაფურცვლა ისრების გარეშე), ქვემოთ Clear / Save. დღე 48px უჯრაში 44px წრე (AAA-სთვის ბიბლიოთეკის 40-ის ნაცვლად), კვირის დღეები Jet-ით (Silver Chalice-ს კონტრასტი არ ჰყოფნის). გასული დღეები გამორთულია.',
+    cards: [
+      ['ერთი დღე', 'Delivery date: Today / Tomorrow / In a week, ან კალენდარი. ისრებით გადაადგილება, Enter ირჩევს.', { kind: 'pick', k: 'date' }],
+      ['პერიოდი', 'Rental period: პირველი დაჭერა დასაწყისია, მეორე დასასრული. Misty Rose ზოლი შუაში, ზემოთ "14 – 18 Dec · 5 days". Save ჩანს დღეების რაოდენობით.', { kind: 'pick', k: 'period' }],
+    ],
+  },
+  time: {
+    lead: 'Syn Time Picker-ის ბორბლები: საათი და წუთები (15 წუთის ბიჯით), არჩეული სტრიქონი Misty Rose ზოლში Eerie Black ხაზებით. ზემოთ "Now", ქვემოთ Clear / Save. კლავიატურით ↑ ↓ Home End.',
+    cards: [
+      ['ერთი დრო', 'Pick-up time: ერთი ბორბლების წყვილი და Now.', { kind: 'pick', k: 'time' }],
+      ['დროის ფანჯარა', 'Delivery window: Start და End გვერდიგვერდ (Syn "Time selected Double"). End უნდა იყოს Start-ის შემდეგ, თორემ Save გამორთულია და ჩანს მიზეზი.', { kind: 'pick', k: 'slot' }],
+    ],
+  },
+  location: {
+    lead: 'ადგილი Airbnb-ის "Where?"-ის მსგავსად: ძებნა, ზემოთ "Current location" და ბოლოს გამოყენებული, მერე ქალაქები. რადიუსი ფურცელში კი არა, გვერდზეა, Syn Slider-ით.',
+    cards: [
+      ['Location', 'ძებნა ქალაქით ან მისამართით.', { kind: 'pick', k: 'location' }],
+      ['Radius', 'Slider 5–200 km, ბიჯი 5. ადგილის არჩევამდე გამორთულია.'],
+    ],
+  },
+  inline: {
+    lead: 'ამათ ფურცელი არ სჭირდებათ: არჩევანი ცოტაა და ყველა ერთად ჩანს. ფურცელი აქ ზედმეტი დაჭერა იქნებოდა.',
+    cards: [
+      ['Segmented', '2–4 ვარიანტი, ერთი არჩევანი (Handover type).'],
+      ['Status tiles', 'სურათიანი ფილები, რამდენიმე შეიძლება ერთად (RAM "Status buttons").'],
+      ['Slider', 'რიცხვი დიაპაზონში (Radius).'],
+    ],
+  },
+};
+
+function Notes({ mode, open }: { mode: Mode; open: (o: Open) => void }) {
+  const n = NOTES[mode];
+  return (
+    <aside className="m-notes" lang="ka">
+      <h2>{MODES.find((x) => x.id === mode)!.label}</h2>
+      <p className="m-lead">{n.lead}</p>
+      {n.cards.map(([title, text, o]) => (
+        <div className="m-note" key={title}>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          {o && <Button variant="secondary" size="sm" onClick={() => open(o)}>ტელეფონში ნახვა</Button>}
+        </div>
+      ))}
+      <h2>ერთი წესი ყველგან</h2>
+      <ul>
+        <li>ეკრანიდან → ქვემოდან ფურცელი.</li>
+        <li>ფურცლის შიგნით → არასდროს მეორე ფურცელი; გვერდი იმავე ფურცელში გადადის.</li>
+        <li>X არსად. იხურება ქვემოთ გაწევით, ჩაბნელებულზე დაჭერით, Back / Esc-ით ან ქვედა ღილაკით.</li>
+        <li>ქვედა ღილაკები ყველგან ერთნაირი: Clear (outline) და მთავარი მოქმედება, თანაბარი ნახევრები.</li>
+      </ul>
+      <h2>ვის სჭირდება ეს ქცევა</h2>
+      <ul>
+        <li><b>უკვე აქ:</b> Dropdown (ერთი, ძებნით, რამდენიმე), Location, Date, Date range, Time, Time range.</li>
+        <li><b>ჯერ არ არის, მაგრამ სჭირდება:</b> Sort by (ერთი, ძებნის გარეშე), Client / Customer (სერვერზე ძებნა), Construction site / Project, PhoneField-ის ქვეყნის კოდი, Date + time ერთად (ჯერ კალენდარი, მერე ბორბლები იმავე ფურცელში), Month / Year.</li>
+        <li><b>ფურცელი არ სჭირდება:</b> Segmented (≤ 4), Switch, Checkbox, Radio (≤ 4), Slider, Quantity stepper, Status tiles.</li>
+      </ul>
+      <p className="m-small">სათაურებისთვის Syn იყენებს ABC Favorit Expanded-ს. ფაილი რეპოში არ არის, ამიტომ აქ token-ის fallback ჩანს, Montserrat.</p>
+    </aside>
   );
 }
 
 /* ------------------------------------------------------------------ page */
 
-function Notes({ open }: { open: (o: Open) => void }) {
-  const card = (n: string, title: string, text: string, o: Open, btn = 'გახსენი') => (
-    <div className="m-note">
-      <h3>{n} · {title}</h3>
-      <p>{text}</p>
-      <Button variant="secondary" size="sm" onClick={() => open(o)}>{btn}</Button>
-    </div>
-  );
-  return (
-    <aside className="m-notes" lang="ka">
-      <h2>რა არის აქ</h2>
-      <p className="m-lead">ყველაფერი Syn ბიბლიოთეკიდანაა: ველი არის Syn Select-ის ველი, სია Syn OptionList, ძებნა TextField, ღილაკები Button და IconButton, რამდენიმე არჩევანი Select-ის Type Multiple წესით (პირველი მნიშვნელობა და "+N"), ტიპის გადამრთველი Segmented, შეტყობინება Notification. ფერები, ზომები და შრიფტები tokens.css-დან.</p>
-      {card('1', 'ერთი არჩევანი, ძებნის გარეშე', 'Handover type: 3 ვარიანტი, ხატულა და ახსნა. დაჭერა ირჩევს და ხურავს.', { kind: 'pick', k: 'type' })}
-      {card('2', 'ერთი არჩევანი, ძებნით', 'Branch: ზემოთ ძებნა, "Last used", მერე ყველა. ვერაფერი იპოვა → Syn-ის "Nothing found".', { kind: 'pick', k: 'branch' })}
-      {card('3', 'რამდენიმე არჩევანი', 'Equipment type: Syn-ის checkbox სტრიქონები, ქვემოთ Clear და Apply · N, არჩეული ჩანს ჩიპებად.', { kind: 'pick', k: 'equip' })}
-      {card('4', 'Dropdown ფურცლის შიგნით', 'ფილტრებში ველი მეორე ფურცელს არ ხსნის: სია იმავე ფურცელში გადადის, ← აბრუნებს. 3 ვარიანტი პირდაპირ Segmented-ით.', { kind: 'filters', page: null }, 'გახსენი ფილტრები')}
-      <h2>წესი</h2>
-      <ul>
-        <li>ეკრანზე → ქვემოდან ფურცელი.</li>
-        <li>ფურცელში → არასდროს ახალი ფურცელი; იმავე ფურცელში გადასვლა, სიმაღლე არ იცვლება.</li>
-        <li>Esc / Android Back: შიდა გვერდზე უკან, მთავარზე ხურავს.</li>
-      </ul>
-      <p className="m-small">სათაურებისთვის Syn იყენებს ABC Favorit Expanded-ს. ფაილი რეპოში არ არის (ფასიანი შრიფტია), ამიტომ აქ token-ის fallback ჩანს, Montserrat. woff2 ფაილებს თუ ატვირთავ, ავტომატურად ჩაჯდება.</p>
-    </aside>
-  );
-}
-
 function App() {
+  const [mode, setMode] = useState<Mode>('filters');
   const openRef = useRef<(o: Open) => void>(() => undefined);
-  useEffect(() => {
-    const t = window.setTimeout(() => openRef.current({ kind: 'pick', k: 'branch' }), 400);
-    return () => window.clearTimeout(t);
-  }, []);
   return (
     <div className="syn-root m-page">
       <div className="m-intro">
-        <h1>RAM · Dropdown</h1>
-        <p lang="ka">Airbnb-ის მსგავსი ქცევა, Syn-ის კომპონენტებით და შრიფტებით.</p>
+        <h1>RAM · Filters and pickers</h1>
+        <p lang="ka">ყველა ელემენტი ერთ ფილტრების გვერდზე და თითოეული ცალკე. Airbnb-ის ქცევა, Syn-ის კომპონენტები და შრიფტები.</p>
+        <div className="m-modes">
+          <Tabs label="What to show" size="md" value={mode} onChange={(id) => setMode(id as Mode)} items={MODES.map(({ id, label }) => ({ id, label }))} />
+        </div>
       </div>
       <div className="m-stage">
-        <Phone openRef={openRef} />
-        <Notes open={(o) => openRef.current(o)} />
+        <Phone key={mode} mode={mode} openRef={openRef} />
+        <Notes mode={mode} open={(o) => openRef.current(o)} />
       </div>
     </div>
   );

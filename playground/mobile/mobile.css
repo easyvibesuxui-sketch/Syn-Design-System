@@ -51,7 +51,9 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-sheet .syn-options__list { display: flex; flex-direction: column; gap: var(--syn-space-4); }
 .m-sheet .syn-options__scroll { padding: 0; }
 .m-sheet .syn-option__text { gap: var(--syn-space-2); }
-.m-sheet__body.m-filters { gap: var(--syn-space-24); }
+.m-sheet__body.m-filters { gap: var(--syn-space-32); }
+.m-fsec { display: flex; flex-direction: column; }
+.m-fsec--loc { gap: var(--syn-space-16); }
 .m-seg-wrap { outline: none; }
 .m-toast { position: absolute; left: var(--syn-space-16); right: var(--syn-space-16); bottom: var(--syn-space-24); z-index: 9; }
 .m-toast > * { width: 100%; box-sizing: border-box; }
@@ -86,8 +88,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .syn-segmented__option[aria-selected='true'] { color: var(--syn-color-white-white); }
 .m-phone .syn-segmented__thumb { top: var(--syn-space-4); height: var(--syn-size-control-md); border-radius: var(--syn-radius-element); }
 /* Sheet footer: "Clear" 14 Regular Eerie, primary 56px with 16 Medium. */
-/* Footer: Clear is the 56px outline button at its own width; the main action takes the rest. */
-.m-phone .m-sheet__foot .syn-button--primary { flex: 1; }
+/* Footer: Clear (outline) and the main action, two equal halves as on the RAM filters page. */
+.m-phone .m-sheet__foot .syn-button { flex: 1 1 0; min-width: 0; }
 /* Filter button: 56 outline; active is Eerie with the count in 14 SemiBold white. */
 .m-phone .m-filter .syn-icon-button { width: var(--syn-size-control-lg); height: var(--syn-size-control-lg); border-radius: var(--syn-radius-element); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet); color: var(--syn-color-black-eerie-black); }
 .m-phone .m-filter__on { padding: 0 var(--syn-space-16); gap: var(--syn-space-8); font: 600 14px/18px var(--syn-font-family-body); }
@@ -113,3 +115,68 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 /* Close for keyboard and screen readers only: out of sight until it takes keyboard focus. */
 .m-sheet__head { position: relative; }
 .m-sheet__sr-close:not(:focus-visible) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Page switcher above the phone. */
+.m-modes { margin-top: var(--syn-space-20); overflow-x: auto; }
+.m-applied { display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.m-applied__row { display: flex; justify-content: space-between; gap: var(--syn-space-12); margin: 0; padding: var(--syn-space-12) var(--syn-space-16);
+  border-radius: var(--syn-radius-element); background: var(--syn-color-grey-cultured); font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
+.m-applied__row b { font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); text-align: right; }
+
+/* Quick picks and the live summary line (date and time pages). */
+.m-quick { flex: none; display: flex; gap: var(--syn-space-8); overflow-x: auto; scrollbar-width: none; }
+.m-quick .syn-button { flex: 1 1 0; min-width: 0; padding-inline: var(--syn-space-8); }
+.m-sum { flex: none; display: flex; align-items: center; gap: var(--syn-space-8); margin: 0; font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
+.m-sum.is-error svg { color: var(--syn-color-primary-candy-apple); }
+
+/* Calendar: Syn "Date Picker Calendar", one month under another. 48px cells, 44px day circle. */
+.m-cal { gap: 0; }
+.m-cal .m-quick { margin-bottom: var(--syn-space-16); }
+.m-cal .m-sum { margin-bottom: var(--syn-space-8); }
+.m-cal__wd { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(7, 1fr); height: 32px; align-items: center;
+  background: var(--syn-color-white-white); border-bottom: 1px solid var(--syn-color-grey-cultured);
+  font: var(--syn-type-text-body-xs); color: var(--syn-color-secondary-jet); text-transform: uppercase; text-align: center; }
+.m-cal__title { margin: var(--syn-space-16) 0 var(--syn-space-8); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+.m-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.m-cal__cell { height: 48px; display: grid; place-items: center; background-repeat: no-repeat; background-position: center; background-size: 100% 44px; }
+.m-cal__cell.is-in { background-image: linear-gradient(var(--syn-color-light-misty-rose), var(--syn-color-light-misty-rose)); }
+.m-cal__cell.is-start { background-image: linear-gradient(to right, transparent 50%, var(--syn-color-light-misty-rose) 50%); }
+.m-cal__cell.is-end { background-image: linear-gradient(to left, transparent 50%, var(--syn-color-light-misty-rose) 50%); }
+.m-cal__day { width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--syn-radius-full); background: transparent; cursor: pointer;
+  font: var(--syn-type-text-body-s-2); color: var(--syn-color-black-eerie-black); }
+.m-cal__day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
+.m-cal__day.is-today { box-shadow: inset 0 0 0 1px var(--syn-color-primary-candy-apple); }
+.m-cal__day[aria-pressed='true'] { background: var(--syn-color-black-eerie-black); color: var(--syn-color-light-snow); font: var(--syn-type-text-body-s); }
+.m-cal__day:disabled { color: var(--syn-color-disabled-gray-x); cursor: default; }
+.m-cal__day:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: 2px; }
+
+/* Time: Syn "Time Picker" wheels. 48px rows, five visible, the middle one in the Misty Rose band with Eerie Black lines. */
+.m-time { gap: var(--syn-space-16); }
+.m-time__groups { display: flex; justify-content: center; gap: var(--syn-space-16); }
+.m-time__group { flex: 1; max-width: 200px; display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.m-time__label { font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); text-align: center; }
+.m-time__wheels { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--syn-space-4); height: 240px; }
+.m-time__wheels::before, .m-time__wheels::after { content: ''; position: absolute; left: 0; right: 0; height: 72px; z-index: 2; pointer-events: none; }
+.m-time__wheels::before { top: 0; background: linear-gradient(var(--syn-color-white-white), transparent); }
+.m-time__wheels::after { bottom: 0; background: linear-gradient(transparent, var(--syn-color-white-white)); }
+.m-time__band { position: absolute; left: 0; right: 0; top: 96px; height: 48px; box-sizing: border-box; background: var(--syn-color-light-misty-rose);
+  border-top: 1px solid var(--syn-color-black-eerie-black); border-bottom: 1px solid var(--syn-color-black-eerie-black); }
+.m-time__colon { position: relative; z-index: 1; font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
+.m-wheel { position: relative; z-index: 1; width: 64px; height: 240px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; border-radius: var(--syn-radius-element); }
+.m-wheel::-webkit-scrollbar { display: none; }
+.m-wheel:focus-visible .m-wheel__item.is-on { box-shadow: inset 0 0 0 2px var(--syn-color-black-eerie-black); border-radius: var(--syn-radius-element); }
+.m-wheel__pad { height: 96px; }
+.m-wheel__item { height: 48px; display: grid; place-items: center; scroll-snap-align: center; cursor: pointer; font: var(--syn-type-text-body-m-2); color: var(--syn-color-secondary-jet); }
+.m-wheel__item.is-on { font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
+
+/* Status tiles (RAM "Status buttons"): toggles on the page itself. */
+.m-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--syn-space-12); }
+.m-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; height: 96px; padding: var(--syn-space-12);
+  border: 0; border-radius: var(--syn-radius-widget); background: var(--syn-color-white-white); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet);
+  text-align: left; cursor: pointer; color: var(--syn-color-black-eerie-black); }
+.m-tile[aria-pressed='true'] { background: var(--syn-color-light-misty-rose); box-shadow: inset 0 0 0 2px var(--syn-color-black-eerie-black); }
+.m-tile:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: 2px; }
+.m-tile__text { display: flex; flex-direction: column; gap: var(--syn-space-2); }
+.m-tile__text b { font: var(--syn-type-text-body-s); }
+.m-tile__text span { font: var(--syn-type-text-body-xs-2); color: var(--syn-color-secondary-jet); }
+.m-tile__check { position: absolute; top: var(--syn-space-12); right: var(--syn-space-12); }
