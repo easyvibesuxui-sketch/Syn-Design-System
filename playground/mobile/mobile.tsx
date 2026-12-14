@@ -105,7 +105,7 @@ function Phone({ mode, openRef }: { mode: Mode; openRef: MutableRefObject<(o: Op
   const radius = (v: Values, set: (n: number) => void) => (
     <div className="m-radius">
       <Slider label="Radius" hideLabel value={v.radius} onChange={set} min={5} max={200} step={5} format={(n) => `${n} km`} />
-      <TextField label="Radius, km" size="sm" inputMode="numeric" className="m-radius__input" value={String(v.radius)}
+      <TextField label="Radius, km" size="md" inputMode="numeric" className="m-radius__input" value={String(v.radius)}
         onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, '')); set(Math.min(200, Math.max(0, n))); }}
         onBlur={() => set(Math.min(200, Math.max(5, Math.round(v.radius / 5) * 5)))} />
     </div>

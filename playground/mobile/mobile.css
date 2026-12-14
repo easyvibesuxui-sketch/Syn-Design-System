@@ -59,8 +59,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-sheet__body.m-filters { gap: var(--syn-space-32); }
 .m-fsec { display: flex; flex-direction: column; }
 .m-fsec--loc { gap: var(--syn-space-20); }
-/* Radius (RAM filters): slider over the full width, 5 below it a 288 x 36 input with the same value. */
-.m-radius { display: flex; flex-direction: column; gap: 5px; }
+/* Radius: slider over the full width, 12 below it a 288 x 48 input (library md) with the same value. */
+.m-radius { display: flex; flex-direction: column; gap: var(--syn-space-12); }
 .m-radius .syn-slider__scale { display: none; }
 .m-phone .m-radius__input { width: 288px; max-width: 100%; }
 .m-seg-wrap { outline: none; }
