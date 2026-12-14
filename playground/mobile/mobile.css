@@ -73,7 +73,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .m-sheet .syn-option__check { order: 1; margin-left: auto; }
 /* Airbnb-style picture tile before each option: 56px, 12px corners, Cultured, the Syn icon at 24. */
 .m-phone .m-sheet .syn-option__icon { flex: none; box-sizing: border-box; width: 56px; height: 56px; padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-color-grey-cultured); color: var(--syn-color-black-eerie-black); }
-.m-phone .m-sheet .syn-option:has(.syn-option__icon) { min-height: 80px; padding: var(--syn-space-12) var(--syn-space-8); gap: var(--syn-space-16); }
+.m-phone .m-sheet .syn-option:has(.syn-option__icon) { min-height: 80px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-16); }
 .m-phone .m-sheet .syn-option.is-selected .syn-option__icon { background: var(--syn-color-white-white); }
 /* Chip: 48px, round, 14 Medium Eerie, 1px Jet border. */
 .m-phone .syn-tag--chip { height: 48px; padding: 0 var(--syn-space-12) 0 var(--syn-space-20); border-radius: 24px; border-color: var(--syn-color-secondary-jet); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
