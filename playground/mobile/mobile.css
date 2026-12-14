@@ -38,7 +38,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-view.in-left { animation: m-in-left var(--syn-duration-base) ease; }
 @keyframes m-in-right { from { transform: translateX(32px); opacity: 0; } }
 @keyframes m-in-left { from { transform: translateX(-32px); opacity: 0; } }
-.m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-12); height: var(--syn-size-control-md); padding: 0 var(--syn-space-16); margin-bottom: var(--syn-space-24); }
+/* Figma Sheet header: 48 title row + 8 bottom padding (with the 20 grab area, 76 in all); then 16 to the content. */
+.m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-12); box-sizing: content-box; height: var(--syn-size-control-md); padding: 0 var(--syn-space-16) var(--syn-space-8); margin-bottom: var(--syn-space-16); }
 .m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-5); color: var(--syn-color-black-eerie-black); }
 .m-sheet__search { flex: none; padding: 0 var(--syn-space-16) var(--syn-space-12); }
 .m-sheet__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--syn-space-12); padding: 0 var(--syn-space-16) var(--syn-space-24); outline: none; }
@@ -85,7 +86,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .syn-segmented__option[aria-selected='true'] { color: var(--syn-color-white-white); }
 .m-phone .syn-segmented__thumb { top: var(--syn-space-4); height: var(--syn-size-control-md); border-radius: var(--syn-radius-element); }
 /* Sheet footer: "Clear" 14 Regular Eerie, primary 56px with 16 Medium. */
-.m-phone .m-sheet__foot .syn-button--text { font: var(--syn-type-text-body-s-2); color: var(--syn-color-black-eerie-black); }
+/* Footer: Clear is the 56px outline button at its own width; the main action takes the rest. */
+.m-phone .m-sheet__foot .syn-button--primary { flex: 1; }
 /* Filter button: 56 outline; active is Eerie with the count in 14 SemiBold white. */
 .m-phone .m-filter .syn-icon-button { width: var(--syn-size-control-lg); height: var(--syn-size-control-lg); border-radius: var(--syn-radius-element); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet); color: var(--syn-color-black-eerie-black); }
 .m-phone .m-filter__on { padding: 0 var(--syn-space-16); gap: var(--syn-space-8); font: 600 14px/18px var(--syn-font-family-body); }
@@ -107,3 +109,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
   .m-phone { height: 760px; box-shadow: none; border-radius: var(--syn-radius-widget); }
 }
 
+
+/* Close for keyboard and screen readers only: out of sight until it takes keyboard focus. */
+.m-sheet__head { position: relative; }
+.m-sheet__sr-close:not(:focus-visible) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

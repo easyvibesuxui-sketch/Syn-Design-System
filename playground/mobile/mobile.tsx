@@ -128,13 +128,16 @@ function Sheet({ open, tall, labelledBy, onClose, onEscape, children }: {
   );
 }
 
-/** The X shows only on sheets without an Apply / Done / Show button at the bottom; those close with that button, a drag, the scrim or Back. */
-function SheetHeader({ id, title, onBack, onClose }: { id: string; title: string; onBack?: () => void; onClose?: () => void }) {
+/**
+ * One rule for every sheet: no X. A sheet closes with a drag down, a tap on the dimmed screen, Back / Esc, or its
+ * footer button. For keyboard and screen-reader users a "Close" button stays in the tab order and shows only on focus.
+ */
+function SheetHeader({ id, title, onBack, onClose }: { id: string; title: string; onBack?: () => void; onClose: () => void }) {
   return (
     <div className="m-sheet__head">
       {onBack && <IconButton icon="back" label="Back to filters" size="md" onClick={onBack} />}
       <h2 id={id} className="m-sheet__title">{title}</h2>
-      {onClose && <IconButton icon="close" label="Close" size="md" onClick={onClose} />}
+      <Button variant="secondary" size="sm" className="m-sheet__sr-close" onClick={onClose}>Close</Button>
     </div>
   );
 }
@@ -167,7 +170,7 @@ function PickPage({ k, state, onPick, onApply, done }: { k: Key; state: State; o
       </div>
       {p.multiple && (
         <div className="m-sheet__foot">
-          <Button variant="text" disabled={!draft.length} onClick={() => setDraft([])}>Clear</Button>
+          <Button variant="secondary" size="lg" disabled={!draft.length} onClick={() => setDraft([])}>Clear</Button>
           <Button variant="primary" size="lg" onClick={() => onApply(draft)}>{done}{draft.length ? ` · ${draft.length}` : ''}</Button>
         </div>
       )}
@@ -241,7 +244,7 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
           <section key={`${open.kind}-${pageKey ?? 'main'}`} className={cx('m-view', anim)}>
             {pageKey ? (
               <>
-                <SheetHeader id="m-pick-title" title={PICKERS[pageKey].title} onBack={inFilters ? () => pop(pageKey) : undefined} onClose={PICKERS[pageKey].multiple ? undefined : close} />
+                <SheetHeader id="m-pick-title" title={PICKERS[pageKey].title} onBack={inFilters ? () => pop(pageKey) : undefined} onClose={close} />
                 <PickPage
                   k={pageKey}
                   state={inFilters ? draft : form}
@@ -259,7 +262,7 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
               </>
             ) : (
               <>
-                <SheetHeader id="m-filters-title" title="Filters" />
+                <SheetHeader id="m-filters-title" title="Filters" onClose={close} />
                 <div className="m-sheet__body m-filters">
                   <div className="m-fsec">
                     <span className="syn-field__outer-label m-label" id="m-type-h">Handover type</span>
@@ -277,7 +280,7 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
                   </div>
                 </div>
                 <div className="m-sheet__foot">
-                  <Button variant="text" disabled={!activeCount(draft)} onClick={() => setDraft(EMPTY)}>Clear all</Button>
+                  <Button variant="secondary" size="lg" disabled={!activeCount(draft)} onClick={() => setDraft(EMPTY)}>Clear all</Button>
                   <Button variant="primary" size="lg" onClick={() => { setFilters(draft); close(); say(`Showing ${machines(draft)} machines`); }}>Show {machines(draft)} machines</Button>
                 </div>
               </>
