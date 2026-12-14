@@ -69,6 +69,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .m-sheet .syn-option.is-selected .syn-option__label { font-weight: var(--syn-font-weight-semibold); }
 .m-phone .m-sheet .syn-option__hint { font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
 .m-phone .m-sheet .syn-options .syn-option.is-selected { background: var(--syn-color-light-misty-rose); box-shadow: none; }
+/* Several values: the checkbox sits at the right end of the row, after the text (tap target is the whole row). */
+.m-phone .m-sheet .syn-option__check { order: 1; margin-left: auto; }
 /* Airbnb-style picture tile before each option: 56px, 12px corners, Cultured, the Syn icon at 24. */
 .m-phone .m-sheet .syn-option__icon { flex: none; box-sizing: border-box; width: 56px; height: 56px; padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-color-grey-cultured); color: var(--syn-color-black-eerie-black); }
 .m-phone .m-sheet .syn-option:has(.syn-option__icon) { min-height: 80px; padding: var(--syn-space-12) var(--syn-space-8); gap: var(--syn-space-16); }
