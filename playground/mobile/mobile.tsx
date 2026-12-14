@@ -25,6 +25,9 @@ const BRANCH_DATA: Array<[string, string, string, number]> = [
   ['han', 'Hannover Messe', 'Messeschnellweg 1', 49], ['nue', 'Nürnberg Hafen', 'Hafenstraße 18', 42],
 ];
 const BRANCHES: SelectOption[] = BRANCH_DATA.map(([value, label, street, n]) => ({ value, label, description: `${street} · ${n} machines`, icon: 'nav-warehouse' }));
+/** Airbnb's "Nearby" row: the branch closest to the phone (simulated here). */
+const NEARBY: SelectOption = { value: 'near', label: 'Nearest branch', description: 'Use my location', icon: 'gps-location-default' };
+const NEAREST = 'muc';
 const BRANCH_N = Object.fromEntries(BRANCH_DATA.map(([v, , , n]) => [v, n]));
 const EQUIP_DATA: Array<[string, string, string, number, IconName]> = [
   ['exc', 'Excavators', '1.5 – 35 t', 86, 'equipment'], ['whl', 'Wheel loaders', '', 32, 'equipment'], ['dmp', 'Dumpers', '', 41, 'truck'],
@@ -133,7 +136,7 @@ function PickPage({ k, state, onPick, onApply, done }: { k: Key; state: State; o
   const [draft, setDraft] = useState<string[]>(state.equip);
   const query = q.trim().toLowerCase();
   const found = useMemo(() => p.options.filter((o) => !query || `${o.label} ${o.description ?? ''}`.toLowerCase().includes(query)), [p, query]);
-  const recent = !query && p.recent ? p.options.filter((o) => p.recent!.includes(o.value)) : [];
+  const recent = !query && p.recent ? [...(k === 'branch' ? [NEARBY] : []), ...p.options.filter((o) => p.recent!.includes(o.value))] : [];
   const rest = recent.length ? found.filter((o) => !p.recent!.includes(o.value)) : found;
   const list = (options: SelectOption[], label: string) => (
     <OptionList options={options} label={label} maxHeight={10000} multiple={p.multiple}
@@ -148,7 +151,7 @@ function PickPage({ k, state, onPick, onApply, done }: { k: Key; state: State; o
         </div>
       )}
       <div className="m-sheet__body" {...(!p.search ? { 'data-autofocus': '', tabIndex: -1 } : {})}>
-        {recent.length > 0 && <><h3 className="m-sec">Last used</h3>{list(recent, 'Last used')}</>}
+        {recent.length > 0 && <><h3 className="m-sec">Suggested</h3>{list(recent, 'Suggested')}</>}
         {(recent.length > 0 || (p.section && !query)) && rest.length > 0 && <h3 className="m-sec">{p.section}</h3>}
         {list(rest, p.title)}
       </div>
@@ -239,7 +242,8 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
                   k={pageKey}
                   state={inFilters ? draft : form}
                   done={inFilters ? 'Done' : 'Apply'}
-                  onPick={(v) => {
+                  onPick={(picked) => {
+                    const v = picked === NEARBY.value ? NEAREST : picked;
                     if (inFilters) { setDraft({ ...draft, [pageKey]: v }); window.setTimeout(() => pop(pageKey), 140); }
                     else { setForm({ ...form, [pageKey]: v }); window.setTimeout(() => { close(); say(`${labelOf(pageKey, v)} selected`); }, 140); }
                   }}
