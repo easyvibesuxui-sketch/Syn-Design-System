@@ -142,12 +142,13 @@ function Sheet({ open, tall, labelledBy, onClose, onEscape, children }: {
   );
 }
 
-function SheetHeader({ id, title, onBack, onClose }: { id: string; title: string; onBack?: () => void; onClose: () => void }) {
+/** The X shows only on sheets without an Apply / Done / Show button at the bottom; those close with that button, a drag, the scrim or Back. */
+function SheetHeader({ id, title, onBack, onClose }: { id: string; title: string; onBack?: () => void; onClose?: () => void }) {
   return (
     <div className="m-sheet__head">
       {onBack && <IconButton icon="back" label="Back to filters" size="md" onClick={onBack} />}
       <h2 id={id} className="m-sheet__title">{title}</h2>
-      <IconButton icon="close" label="Close" size="md" onClick={onClose} />
+      {onClose && <IconButton icon="close" label="Close" size="md" onClick={onClose} />}
     </div>
   );
 }
@@ -255,7 +256,7 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
           <section key={`${open.kind}-${pageKey ?? 'main'}`} className={cx('m-view', anim)}>
             {pageKey ? (
               <>
-                <SheetHeader id="m-pick-title" title={PICKERS[pageKey].title} onBack={inFilters ? () => pop(pageKey) : undefined} onClose={close} />
+                <SheetHeader id="m-pick-title" title={PICKERS[pageKey].title} onBack={inFilters ? () => pop(pageKey) : undefined} onClose={PICKERS[pageKey].multiple ? undefined : close} />
                 <PickPage
                   k={pageKey}
                   state={inFilters ? draft : form}
@@ -273,7 +274,7 @@ function Phone({ openRef }: { openRef: React.MutableRefObject<(o: Open) => void>
               </>
             ) : (
               <>
-                <SheetHeader id="m-filters-title" title="Filters" onClose={close} />
+                <SheetHeader id="m-filters-title" title="Filters" />
                 <div className="m-sheet__body m-filters">
                   <div className="m-fsec">
                     <span className="syn-field__outer-label m-label" id="m-type-h">Handover type</span>
