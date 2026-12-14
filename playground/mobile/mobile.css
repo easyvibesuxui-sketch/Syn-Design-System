@@ -40,7 +40,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 @keyframes m-in-left { from { transform: translateX(-32px); opacity: 0; } }
 /* Sheet header: 48 title row + 12 bottom padding, which is the whole gap to the first component under it. */
 .m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-12); box-sizing: content-box; height: var(--syn-size-control-md); padding: 0 var(--syn-space-16) var(--syn-space-12); }
-.m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-5); color: var(--syn-color-black-eerie-black); }
+.m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-4); color: var(--syn-color-black-eerie-black); }
 .m-sheet__search { flex: none; padding: 0 var(--syn-space-16) var(--syn-space-12); }
 .m-sheet__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--syn-space-12); padding: 0 var(--syn-space-16) var(--syn-space-24); outline: none; }
 .m-sheet__foot { flex: none; display: flex; justify-content: space-between; align-items: center; gap: var(--syn-space-16);
