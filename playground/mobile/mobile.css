@@ -29,11 +29,15 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-scrim.is-open { opacity: 1; pointer-events: auto; }
 .m-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; max-height: calc(100% - 52px);
   box-sizing: border-box; padding-top: var(--syn-space-8); overflow: hidden;
-  background: var(--syn-color-grey-cultured); border-radius: 40px 40px 0 0; box-shadow: inset 0 0 0 8px var(--syn-color-white-white), var(--syn-shadow-float);
+  --m-sheet-bg: var(--syn-color-white-white); background: var(--m-sheet-bg); border-radius: 40px 40px 0 0; box-shadow: var(--syn-shadow-float);
   transition: transform var(--syn-duration-base) ease; }
 .m-sheet.is-tall { height: calc(100% - 52px); }
 .m-sheet__grab { flex: none; display: grid; place-items: center; height: 18px; margin-bottom: var(--syn-space-12); cursor: grab; touch-action: none; }
-.m-sheet__grab span { width: 110px; height: 6px; border-radius: var(--syn-radius-full); background: var(--syn-color-white-white); }
+.m-sheet__grab span { width: 110px; height: 6px; border-radius: var(--syn-radius-full); background: var(--syn-color-grey-cultured); }
+/* The filters page (RAM filters): Cultured with an 8px white rim and a white handle. What opens from it is white. */
+.m-sheet.is-grey { --m-sheet-bg: var(--syn-color-grey-cultured); box-shadow: inset 0 0 0 8px var(--syn-color-white-white), var(--syn-shadow-float); }
+.m-sheet.is-grey .m-sheet__grab span { background: var(--syn-color-white-white); }
+.m-sheet:not(.is-grey) .m-sheet__foot { box-shadow: 0 -1px 0 var(--syn-color-grey-cultured); }
 .m-view { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .m-view.in-right { animation: m-in-right var(--syn-duration-base) ease; }
 .m-view.in-left { animation: m-in-left var(--syn-duration-base) ease; }
@@ -48,7 +52,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
   padding: var(--syn-space-12) var(--syn-space-16) var(--syn-space-32); background: var(--syn-color-white-white); }
 .m-sec { margin: 0; font: var(--syn-type-text-body-s); color: var(--syn-color-secondary-jet); }
 /* In a sheet the list is the page, so it drops its box. */
-.m-sheet .syn-options { flex: none; box-shadow: none; padding: 0; }
+.m-sheet .syn-options { flex: none; box-shadow: none; padding: 0; background: transparent; }
 .m-sheet .syn-options__list { display: flex; flex-direction: column; gap: var(--syn-space-4); }
 .m-sheet .syn-options__scroll { padding: 0; }
 .m-sheet .syn-option__text { gap: var(--syn-space-2); }
@@ -58,8 +62,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 /* Radius (RAM filters): slider over the full width, 5 below it a 288 x 36 input with the same value. */
 .m-radius { display: flex; flex-direction: column; gap: 5px; }
 .m-radius .syn-slider__scale { display: none; }
-.m-phone .m-radius__input { width: 288px; max-width: 100%; --field-pad-left: var(--syn-space-12); }
-.m-phone .m-radius__input .syn-field__box { border-radius: var(--syn-radius-widget); }
+.m-phone .m-radius__input { width: 288px; max-width: 100%; }
 .m-seg-wrap { outline: none; }
 .m-toast { position: absolute; left: var(--syn-space-16); right: var(--syn-space-16); bottom: var(--syn-space-24); z-index: 9; }
 .m-toast > * { width: 100%; box-sizing: border-box; }
@@ -147,7 +150,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-cal .m-quick { margin-bottom: var(--syn-space-16); }
 .m-cal .m-sum { margin-bottom: var(--syn-space-8); }
 .m-cal__wd { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(7, 1fr); height: 32px; align-items: center;
-  background: var(--syn-color-grey-cultured); border-bottom: 1px solid var(--syn-color-white-white);
+  background: var(--m-sheet-bg); border-bottom: 1px solid var(--syn-color-grey-cultured);
   font: var(--syn-type-text-body-xs); color: var(--syn-color-secondary-jet); text-transform: uppercase; text-align: center; }
 .m-cal__title { margin: var(--syn-space-16) 0 var(--syn-space-8); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
 .m-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); }
@@ -170,8 +173,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-time__label { font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); text-align: center; }
 .m-time__wheels { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--syn-space-4); height: 240px; }
 .m-time__wheels::before, .m-time__wheels::after { content: ''; position: absolute; left: 0; right: 0; height: 72px; z-index: 2; pointer-events: none; }
-.m-time__wheels::before { top: 0; background: linear-gradient(var(--syn-color-grey-cultured), transparent); }
-.m-time__wheels::after { bottom: 0; background: linear-gradient(transparent, var(--syn-color-grey-cultured)); }
+.m-time__wheels::before { top: 0; background: linear-gradient(var(--m-sheet-bg), transparent); }
+.m-time__wheels::after { bottom: 0; background: linear-gradient(transparent, var(--m-sheet-bg)); }
 .m-time__band { position: absolute; left: 0; right: 0; top: 96px; height: 48px; box-sizing: border-box; background: var(--syn-color-light-misty-rose);
   border-top: 1px solid var(--syn-color-black-eerie-black); border-bottom: 1px solid var(--syn-color-black-eerie-black); }
 .m-time__colon { position: relative; z-index: 1; font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }

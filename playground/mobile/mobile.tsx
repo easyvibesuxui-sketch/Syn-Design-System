@@ -105,7 +105,7 @@ function Phone({ mode, openRef }: { mode: Mode; openRef: MutableRefObject<(o: Op
   const radius = (v: Values, set: (n: number) => void) => (
     <div className="m-radius">
       <Slider label="Radius" hideLabel value={v.radius} onChange={set} min={5} max={200} step={5} format={(n) => `${n} km`} />
-      <TextField label="Radius, km" size="sm" persistentLabel inputMode="numeric" className="m-radius__input" value={String(v.radius)}
+      <TextField label="Radius, km" size="sm" inputMode="numeric" className="m-radius__input" value={String(v.radius)}
         onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, '')); set(Math.min(200, Math.max(0, n))); }}
         onBlur={() => set(Math.min(200, Math.max(5, Math.round(v.radius / 5) * 5)))} />
     </div>
@@ -155,7 +155,7 @@ function Phone({ mode, openRef }: { mode: Mode; openRef: MutableRefObject<(o: Op
         )}
       </main>
 
-      <Sheet open={open !== null} tall={inFilters || (pageKey !== null && TALL.has(FIELDS[pageKey].kind))} labelledBy={titleId} onClose={close}
+      <Sheet open={open !== null} grey={inFilters && !pageKey} tall={inFilters || (pageKey !== null && TALL.has(FIELDS[pageKey].kind))} labelledBy={titleId} onClose={close}
         onEscape={() => (inFilters && pageKey ? pop(pageKey) : close())}>
         {open && (
           <section key={`${open.kind}-${pageKey ?? 'main'}`} className={cx('m-view', anim)}>
@@ -264,7 +264,7 @@ function Notes({ mode, open }: { mode: Mode; open: (o: Open) => void }) {
         <li>ფურცლის შიგნით → არასდროს მეორე ფურცელი; გვერდი იმავე ფურცელში გადადის.</li>
         <li>X არსად. იხურება ქვემოთ გაწევით, ჩაბნელებულზე დაჭერით, Back / Esc-ით ან ქვედა ღილაკით.</li>
         <li>ქვედა ღილაკები ყველგან ერთნაირი: Clear (outline) და მთავარი მოქმედება, 48px, თანაბარი ნახევრები.</li>
-        <li>ყველა ფურცელი შენი Filters გვერდის სახისაა: Cultured ფონი, თეთრი ველები და ქარდები.</li>
+        <li>ფილტრების ფურცელი ნაცრისფერია (Cultured, თეთრი ველები). მისგან გახსნილი შემდეგი გვერდი და ყველა picker თეთრზეა.</li>
       </ul>
       <h2>ვის სჭირდება ეს ქცევა</h2>
       <ul>

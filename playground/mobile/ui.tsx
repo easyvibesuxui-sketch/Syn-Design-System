@@ -34,9 +34,9 @@ export function SheetField({ label, value, values, placeholder = 'Choose', icon 
   );
 }
 
-/** Bottom sheet: one per screen. Scrim, 48px top corners, grab handle, focus kept inside, Escape handled by the owner. */
-export function Sheet({ open, tall, labelledBy, onClose, onEscape, children }: {
-  open: boolean; tall?: boolean; labelledBy: string; onClose: () => void; onEscape: () => void; children: ReactNode;
+/** Bottom sheet: one per screen. The filters page is grey (RAM filters); every page opened from it, and every picker, is white. Scrim, 48px top corners, grab handle, focus kept inside, Escape handled by the owner. */
+export function Sheet({ open, tall, grey, labelledBy, onClose, onEscape, children }: {
+  open: boolean; tall?: boolean; grey?: boolean; labelledBy: string; onClose: () => void; onEscape: () => void; children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState(0);
@@ -58,7 +58,7 @@ export function Sheet({ open, tall, labelledBy, onClose, onEscape, children }: {
     <>
       <div className={cx('m-scrim', open && 'is-open')} onClick={onClose} aria-hidden />
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={labelledBy} hidden={!open} onKeyDown={onKey}
-        className={cx('m-sheet', open && 'is-open', tall && 'is-tall')} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
+        className={cx('m-sheet', open && 'is-open', tall && 'is-tall', grey && 'is-grey')} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
         <div className="m-sheet__grab"
           onPointerDown={(e) => { start.current = e.clientY; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
           onPointerMove={(e) => start.current !== null && setDrag(Math.max(0, e.clientY - start.current))}
