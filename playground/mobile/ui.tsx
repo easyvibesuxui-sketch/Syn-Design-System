@@ -5,10 +5,10 @@ import { cx } from '../../src/utils';
 /**
  * The Syn Select field (same classes as <Select>), but it opens a sheet instead of the inline list.
  * Several values follow Syn's Type Multiple: the first value inside the field plus a "+N" counter (`.syn-select__count`).
- * The end icon says what opens: "next" for a list, "calendar" for a date, "time" for a time (as Syn's date and time inputs).
+ * The end icon says what opens: the chevron for a list (as on the RAM filters page), "calendar" for a date, "time" for a time (as Syn's date and time inputs).
  */
-export function SheetField({ label, value, values, placeholder = 'Choose', icon = 'next', onOpen, expanded, hint }: {
-  label: string; value?: string; values?: SelectOption[]; placeholder?: string; icon?: IconName; onOpen: () => void; expanded?: boolean; hint?: string;
+export function SheetField({ label, value, values, placeholder = 'Choose', icon = 'chevron-down', onOpen, expanded, hint }: {
+  label: string; value?: string; values?: SelectOption[]; placeholder?: string; icon?: IconName | null; onOpen: () => void; expanded?: boolean; hint?: string;
 }) {
   const id = useId();
   const shown = values?.length ? values[0].label : value;
@@ -26,7 +26,7 @@ export function SheetField({ label, value, values, placeholder = 'Choose', icon 
             </span>
           </span>
           {more > 0 && <span className="syn-select__count" aria-hidden>+{more}</span>}
-          <Icon name={icon} size={20} className="m-field__next" />
+          {icon && <Icon name={icon} size={icon === 'chevron-down' ? 18 : 24} className={cx('m-field__next', icon === 'chevron-down' && 'm-field__next--chev')} />}
         </button>
       </div>
       {hint && <p className="m-field__hint">{hint}</p>}
@@ -78,21 +78,21 @@ export function Sheet({ open, tall, labelledBy, onClose, onEscape, children }: {
 export function SheetHeader({ id, title, onBack, onClose }: { id: string; title: string; onBack?: () => void; onClose: () => void }) {
   return (
     <div className="m-sheet__head">
-      {onBack && <IconButton icon="back" label="Back to filters" size="md" onClick={onBack} />}
+      {onBack && <IconButton icon="back" label="Back to filters" size="sm" onClick={onBack} />}
       <h2 id={id} className="m-sheet__title">{title}</h2>
       <Button variant="secondary" size="sm" className="m-sheet__sr-close" onClick={onClose}>Close</Button>
     </div>
   );
 }
 
-/** Sheet footer: two equal 56px buttons, Clear (outline) and the main action, as on the RAM filters page. */
+/** Sheet footer: two equal 48px buttons, Clear (outline) and the main action, as on the RAM filters page. */
 export function SheetFoot({ clear, onClear, clearDisabled, action, onAction, actionDisabled }: {
   clear: string; onClear: () => void; clearDisabled?: boolean; action: string; onAction: () => void; actionDisabled?: boolean;
 }) {
   return (
     <div className="m-sheet__foot">
-      <Button variant="secondary" size="lg" disabled={clearDisabled} onClick={onClear}>{clear}</Button>
-      <Button variant="primary" size="lg" disabled={actionDisabled} onClick={onAction}>{action}</Button>
+      <Button variant="secondary" size="md" disabled={clearDisabled} onClick={onClear}>{clear}</Button>
+      <Button variant="primary" size="md" disabled={actionDisabled} onClick={onAction}>{action}</Button>
     </div>
   );
 }

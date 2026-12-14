@@ -65,15 +65,15 @@ export const EMPTY: Values = { category: [], radius: 25, period: {}, slot: {}, s
 export type Key = 'branch' | 'category' | 'warehouse' | 'location' | 'period' | 'date' | 'time' | 'slot';
 export type Kind = 'list' | 'date' | 'range' | 'time' | 'trange';
 export interface ListCfg { options: SelectOption[]; multiple?: boolean; search?: string; recent?: string[]; suggested?: SelectOption; section?: string; empty?: string }
-export interface Field { label: string; title: string; kind: Kind; placeholder: string; icon: IconName; list?: ListCfg }
+export interface Field { label: string; title: string; kind: Kind; placeholder: string; icon: IconName | null; list?: ListCfg }
 
 export const FIELDS: Record<Key, Field> = {
-  branch: { label: 'Branch', title: 'Which branch?', kind: 'list', placeholder: 'Any branch', icon: 'next',
+  branch: { label: 'Branch', title: 'Which branch?', kind: 'list', placeholder: 'Any branch', icon: 'chevron-down',
     list: { options: BRANCHES, search: 'Search branch or city', recent: ['ber', 'ham'], suggested: NEARBY, section: 'All branches', empty: 'another name or city' } },
-  category: { label: 'Category', title: 'What equipment?', kind: 'list', placeholder: 'Any category', icon: 'next',
+  category: { label: 'Category', title: 'What equipment?', kind: 'list', placeholder: 'Any category', icon: 'chevron-down',
     list: { options: CATEGORIES, multiple: true, search: 'Search category', section: 'All categories', empty: 'another name' } },
-  warehouse: { label: 'Warehouse', title: 'Which warehouse?', kind: 'list', placeholder: 'Any warehouse', icon: 'next', list: { options: WAREHOUSES } },
-  location: { label: 'Location', title: 'Where?', kind: 'list', placeholder: 'Anywhere', icon: 'next',
+  warehouse: { label: 'Warehouse', title: 'Which warehouse?', kind: 'list', placeholder: 'Any warehouse', icon: 'chevron-down', list: { options: WAREHOUSES } },
+  location: { label: 'Location', title: 'Where?', kind: 'list', placeholder: 'City or address', icon: null,
     list: { options: PLACES, search: 'Search city or address', suggested: HERE, recent: ['berlin'], section: 'Cities', empty: 'another city or address' } },
   period: { label: 'Rental period', title: 'When?', kind: 'range', placeholder: 'Any dates', icon: 'calendar' },
   date: { label: 'Delivery date', title: 'Delivery date', kind: 'date', placeholder: 'Choose a date', icon: 'calendar' },

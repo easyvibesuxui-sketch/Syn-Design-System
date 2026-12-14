@@ -6,6 +6,10 @@ import {
   type DRange, type ListCfg, type TRange,
 } from './data';
 import { SheetFoot } from './ui';
+import activeArt from './status-active.svg';
+import inactiveArt from './status-inactive.svg';
+
+const ART: Record<string, string> = { active: activeArt, inactive: inactiveArt };
 
 /* ------------------------------------------------------------------ list (dropdown) */
 
@@ -29,7 +33,7 @@ export function ListPicker({ cfg, title, value, values = [], done, onPick, onApp
     <>
       {cfg.search && (
         <div className="m-sheet__search">
-          <TextField label={cfg.search} hideLabel iconStart="search" size="lg" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} data-autofocus="" />
+          <TextField label={cfg.search} hideLabel iconStart="search" size="md" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} data-autofocus="" />
         </div>
       )}
       <div className="m-sheet__body" {...(!cfg.search ? { 'data-autofocus': '', tabIndex: -1 } : {})}>
@@ -230,7 +234,7 @@ export function TimePicker({ range, initial, onSave }: { range: boolean; initial
 
 /* ------------------------------------------------------------------ status tiles (inline) */
 
-/** RAM "Status buttons": picture tiles on the page itself, no sheet. Each is a toggle; several can be on. */
+/** RAM "Status buttons": 140 x 96 picture tiles on the page itself, no sheet. Each is a toggle; several can be on. */
 export function StatusTiles({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const id = useId();
   return (
@@ -242,8 +246,8 @@ export function StatusTiles({ value, onChange }: { value: string[]; onChange: (v
           return (
             <button key={s.value} type="button" className="m-tile" aria-pressed={on}
               onClick={() => onChange(on ? value.filter((x) => x !== s.value) : [...value, s.value])}>
-              <span className="m-tile__icon"><Icon name={s.icon} size={24} /></span>
-              <span className="m-tile__text"><b>{s.label}</b><span>{s.hint}</span></span>
+              <img className="m-tile__art" src={ART[s.value]} alt="" width={36} height={36} />
+              <span className="m-tile__label">{s.label}</span>
               {on && <Icon name="check" size={20} className="m-tile__check" />}
             </button>
           );
