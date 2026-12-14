@@ -38,8 +38,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-view.in-left { animation: m-in-left var(--syn-duration-base) ease; }
 @keyframes m-in-right { from { transform: translateX(32px); opacity: 0; } }
 @keyframes m-in-left { from { transform: translateX(-32px); opacity: 0; } }
-/* Figma Sheet header: 48 title row + 8 bottom padding (with the 20 grab area, 76 in all); then 16 to the content. */
-.m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-12); box-sizing: content-box; height: var(--syn-size-control-md); padding: 0 var(--syn-space-16) var(--syn-space-8); margin-bottom: var(--syn-space-16); }
+/* Sheet header: 48 title row + 12 bottom padding, which is the whole gap to the first component under it. */
+.m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-12); box-sizing: content-box; height: var(--syn-size-control-md); padding: 0 var(--syn-space-16) var(--syn-space-12); }
 .m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-5); color: var(--syn-color-black-eerie-black); }
 .m-sheet__search { flex: none; padding: 0 var(--syn-space-16) var(--syn-space-12); }
 .m-sheet__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--syn-space-12); padding: 0 var(--syn-space-16) var(--syn-space-24); outline: none; }
