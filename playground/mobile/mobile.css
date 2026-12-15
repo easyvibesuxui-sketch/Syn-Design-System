@@ -85,12 +85,15 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-phone .m-sheet__search .syn-field__input::placeholder { color: var(--syn-color-secondary-jet); }
 /* Option row: 66px, 12/16 padding, label 16 Medium Eerie (SemiBold when chosen), helper 14 Regular Jet. */
 .m-phone .m-sheet .syn-option { min-height: 66px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-12);
-  background: var(--syn-color-white-white); box-shadow: inset 0 0 0 1px var(--syn-color-grey-cultured); border-radius: var(--syn-radius-element); }
-.m-phone .m-sheet .syn-option:hover { box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
+  background: var(--syn-color-white-white); box-shadow: none; border-radius: var(--syn-radius-element); }
+/* No border on option cards (review): hover is a Light smoke fill, the chosen card Misty Rose. */
+.m-phone .m-sheet .syn-option:hover, .m-phone .m-sheet .syn-option.is-active { background: var(--syn-color-light-smoke); box-shadow: none; }
+/* Keyboard only: the active card gets a 2px Eerie ring while the list has focus. */
+.m-phone .m-sheet :focus-visible .syn-option.is-active { box-shadow: inset 0 0 0 2px var(--syn-color-black-eerie-black); }
 .m-phone .m-sheet .syn-option__label { font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
 .m-phone .m-sheet .syn-option.is-selected .syn-option__label { font-weight: var(--syn-font-weight-semibold); }
 .m-phone .m-sheet .syn-option__hint { font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
-.m-phone .m-sheet .syn-options .syn-option.is-selected { background: var(--syn-color-light-misty-rose); box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
+.m-phone .m-sheet .syn-options .syn-option.is-selected { background: var(--syn-color-light-misty-rose); }
 /* Several values: the checkbox sits at the right end of the row, after the text (tap target is the whole row). */
 .m-phone .m-sheet .syn-option__check { order: 1; margin-left: auto; }
 /* Airbnb-style picture tile before each option: 56px, 12px corners, Cultured, the Syn icon at 24. */
