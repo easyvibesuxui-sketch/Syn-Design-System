@@ -61,9 +61,15 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-fsec { display: flex; flex-direction: column; }
 .m-fsec--loc { gap: var(--syn-space-20); }
 /* Radius: slider over the full width, 12 below it a 288 x 48 input (library md) with the same value. */
-.m-radius { display: flex; flex-direction: column; gap: var(--syn-space-12); }
+/* Library "Slider with inputs": the slider has no % labels (the input shows the value), 16px down to the
+   "input small size -> icon": 240 x 36, padding 0/12/0/16, gap 8, placeholder and value Regular 14,
+   label Regular 12, unit Regular 16 Silver Chalice. */
+.m-radius { display: flex; flex-direction: column; gap: var(--syn-space-16); }
 .m-radius .syn-slider__scale { display: none; }
-.m-phone .m-radius__input { width: 288px; max-width: 100%; }
+.m-phone .m-radius__input { width: 240px; max-width: 100%;
+  --field-pad-left: var(--syn-space-16); --field-gap: var(--syn-space-8);
+  --field-rest: var(--syn-type-text-body-s-2); --field-label: var(--syn-type-text-body-xs-2); --field-value: var(--syn-type-text-body-s-2); }
+.m-phone .m-radius__input .syn-field__affix { font: var(--syn-type-text-body-m-2); line-height: 20px; }
 .m-seg-wrap { outline: none; }
 .m-toast { position: absolute; left: var(--syn-space-16); right: var(--syn-space-16); bottom: var(--syn-space-24); z-index: 9; }
 .m-toast > * { width: 100%; box-sizing: border-box; }

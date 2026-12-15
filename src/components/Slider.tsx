@@ -71,7 +71,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         }}
         {...rest}
       />
-      {/* Figma "% s": Light 12 Silver Chalice under the track, the minimum on the left and the value on the right. */}
+      {/* Library "% s": Montserrat Regular 14 Silver Chalice under the track, the minimum on the left and the value on the right. */}
       <div className="syn-slider__scale" aria-hidden>
         <span>{minText}</span>
         <output htmlFor={inputId} className="syn-slider__value">{text}</output>

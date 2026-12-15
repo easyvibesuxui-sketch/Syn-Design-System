@@ -101,11 +101,12 @@ function Phone({ mode, openRef }: { mode: Mode; openRef: MutableRefObject<(o: Op
     <SheetField key={k} label={FIELDS[k].label} placeholder={FIELDS[k].placeholder} icon={FIELDS[k].icon} onOpen={onOpen} expanded={expanded}
       {...(k === 'category' ? { values: chosen(v) } : { value: display(k, v) })} />
   );
-  /** RAM filters: the slider over the full width, then a small input with the same value (type it or drag). */
+  /** Library "Slider with inputs" (Slider page 1145:25789): the Syn Slider over the full width, then the 36px
+   *  "input small size -> icon" with the km unit and the same value (type it or drag). One thumb, so one input. */
   const radius = (v: Values, set: (n: number) => void) => (
     <div className="m-radius">
       <Slider label="Radius" hideLabel value={v.radius} onChange={set} min={5} max={200} step={5} format={(n) => `${n} km`} />
-      <TextField label="Radius, km" size="md" inputMode="numeric" className="m-radius__input" value={String(v.radius)}
+      <TextField label="Radius" size="sm" suffix="km" inputMode="numeric" className="m-radius__input" value={String(v.radius)}
         onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, '')); set(Math.min(200, Math.max(0, n))); }}
         onBlur={() => set(Math.min(200, Math.max(5, Math.round(v.radius / 5) * 5)))} />
     </div>
@@ -199,7 +200,7 @@ const NOTES: Record<Mode, { lead: string; cards: Array<[string, string, Open?]> 
     cards: [
       ['Branch', 'სია ძებნით, Suggested (უახლოესი და ბოლოს გამოყენებული), მერე ყველა.', { kind: 'filters', page: 'branch' }],
       ['Category', 'რამდენიმე არჩევანი: ველში პირველი და "+N", გვერდზე Clear / Done · N.', { kind: 'filters', page: 'category' }],
-      ['Location + Radius', 'ადგილის ძებნა გვერდზე. რადიუსი როგორც შენთან: Slider მთელ სიგანეზე და ქვემოთ პატარა ველი (288 × 36) იგივე მნიშვნელობით, ჩაწერაც შეიძლება.', { kind: 'filters', page: 'location' }],
+      ['Location + Radius', 'ადგილის ძებნა გვერდზე. რადიუსი ლაიბრერის "Slider with inputs"-ით: Syn Slider მთელ სიგანეზე და ქვემოთ პატარა ველი (240 × 36, km) იგივე მნიშვნელობით, ჩაწერაც შეიძლება.', { kind: 'filters', page: 'location' }],
       ['Rental period', 'კალენდარი პერიოდისთვის, იმავე ფურცელში.', { kind: 'filters', page: 'period' }],
       ['Pick-up time', 'საათის ბორბლები, იმავე ფურცელში.', { kind: 'filters', page: 'time' }],
       ['Status', 'ორი ფილა 140 × 96 შენი ილუსტრაციებით (Active / Inactive), ფურცლის გარეშე. არჩეულს Eerie Black ჩარჩო და ✓ აქვს.'],
@@ -232,7 +233,7 @@ const NOTES: Record<Mode, { lead: string; cards: Array<[string, string, Open?]> 
     lead: 'ადგილი Airbnb-ის "Where?"-ის მსგავსად: ძებნა, ზემოთ "Current location" და ბოლოს გამოყენებული, მერე ქალაქები. რადიუსი ფურცელში კი არა, გვერდზეა, Syn Slider-ით.',
     cards: [
       ['Location', 'ძებნა ქალაქით ან მისამართით.', { kind: 'pick', k: 'location' }],
-      ['Radius', 'Slider 5–200 km, ბიჯი 5, და ქვემოთ პატარა ველი იგივე მნიშვნელობით.'],
+      ['Radius', 'ლაიბრერის Slider (Slider page) 5–200 km, ბიჯი 5, და ქვემოთ ლაიბრერის პატარა ველი km-ით, იგივე მნიშვნელობით.'],
     ],
   },
   inline: {
@@ -265,6 +266,7 @@ function Notes({ mode, open }: { mode: Mode; open: (o: Open) => void }) {
         <li>X არსად. იხურება ქვემოთ გაწევით, ჩაბნელებულზე დაჭერით, Back / Esc-ით ან ქვედა ღილაკით.</li>
         <li>ქვედა ღილაკები ყველგან ერთნაირი: Clear (outline) და მთავარი მოქმედება, 48px, თანაბარი ნახევრები.</li>
         <li>ფილტრების ფურცელი ნაცრისფერია (Cultured, თეთრი ველები). მისგან გახსნილი შემდეგი გვერდი და ყველა picker თეთრზეა.</li>
+        <li>Slider ყველგან მხოლოდ ლაიბრერისაა (Slider page: 30px ღილაკი ისრით, 2px ხაზი, Candy Apple ნაწილი). საკუთარი slider არ ვხატავთ.</li>
       </ul>
       <h2>ვის სჭირდება ეს ქცევა</h2>
       <ul>
