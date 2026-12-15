@@ -196,9 +196,9 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
    illustration, 24 below it the label in 14 Medium title font. Chosen: Eerie Black line and a check. */
 .m-tiles { display: flex; gap: 19px; }
 /* RAM "status buttons" (11244:16233): 140x96, radius 2, 1px Cultured inside, pt10 px16, gap 24.
-   Hover Light smoke; Selected Jet with a 1px white line, white art and label. */
+   Hover Light smoke; Selected Jet with a 1px white line, white art and label. Radius 8 (review), not the file's 2. */
 .m-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--syn-space-24); box-sizing: border-box; width: 140px; height: 96px;
-  padding: 10px var(--syn-space-16) 0; border: 0; border-radius: var(--syn-radius-xs); background: var(--syn-color-white-white);
+  padding: 10px var(--syn-space-16) 0; border: 0; border-radius: var(--syn-radius-element); background: var(--syn-color-white-white);
   box-shadow: inset 0 0 0 1px var(--syn-color-grey-cultured); cursor: pointer; color: var(--syn-color-black-eerie-black); }
 .m-tile:hover { background: var(--syn-color-light-smoke); }
 .m-tile[aria-pressed='true'] { background: var(--syn-color-secondary-jet); box-shadow: inset 0 0 0 1px var(--syn-color-white-white); color: var(--syn-color-white-white); }
