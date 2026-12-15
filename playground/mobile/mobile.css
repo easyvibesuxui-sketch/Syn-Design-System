@@ -16,7 +16,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-appbar { position: relative; display: flex; justify-content: center; align-items: center; height: 72px; }
 .m-appbar__back { position: absolute; left: var(--syn-space-12); color: var(--syn-color-grey-cultured); background: transparent; }
 .m-appbar__brand { display: flex; flex-direction: column; align-items: center; gap: var(--syn-space-4); font: var(--syn-type-titles-title-4); color: var(--syn-color-grey-cultured); }
-.m-screen { position: absolute; inset: 120px 0 0; display: flex; flex-direction: column; gap: var(--syn-space-24); padding: var(--syn-space-24) var(--syn-space-16);
+/* Same top and side insets as the Filters sheet: 8 sheet padding + 18 handle row + 12 = 38 to the title, 16 at the sides. */
+.m-screen { position: absolute; inset: 120px 0 0; display: flex; flex-direction: column; gap: var(--syn-space-24); padding: calc(var(--syn-space-8) + 18px + var(--syn-space-12)) var(--syn-space-16) var(--syn-space-24);
   background: var(--syn-color-grey-cultured); border-radius: var(--syn-radius-drawer) var(--syn-radius-drawer) 0 0; overflow: auto; }
 .m-screen__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--syn-space-12); }
 .m-screen__title { margin: 0 0 var(--syn-space-4); font: var(--syn-type-titles-title-3); color: var(--syn-text-primary); }
