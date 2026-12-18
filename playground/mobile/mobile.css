@@ -159,7 +159,7 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 /* Sticky top of the calendar: the library header (‹ · Month/Year · ›) and the weekdays. The months scroll under it. */
 .m-cal__top { position: sticky; top: 0; z-index: 1; background: var(--m-sheet-bg); }
 .m-cal__wd { display: grid; grid-template-columns: repeat(7, 1fr); height: 32px; align-items: center; border-bottom: 1px solid var(--syn-color-grey-cultured);
-  font: var(--syn-type-text-body-xs); color: var(--syn-color-secondary-jet); text-transform: uppercase; text-align: center; }
+  font: var(--syn-type-text-caption-1); color: var(--syn-color-secondary-silver-chalince); text-transform: uppercase; text-align: center; } /* library "Days of the week": Medium 10 Silver Chalice */
 .m-cal__month { scroll-margin-top: calc(92px + var(--syn-space-16)); } /* sticky top 92 + the title gap */
 .m-cal__title { margin: var(--syn-space-16) 0 var(--syn-space-8); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
 /* Month / year switcher: Syn "Months Large" (3 columns, 64px cells; chosen = Cultured fill, 1px Candy Apple line and text). */
@@ -181,16 +181,20 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-ym__cell:disabled { background: var(--syn-color-grey-cultured); border-color: var(--syn-color-disabled-gray-x); color: var(--syn-color-disabled-gray-x); cursor: default; }
 .m-ym__nav:focus-visible, .m-ym__label:focus-visible, .m-ym__cell:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: -2px; }
 .m-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-.m-cal__cell { height: 48px; display: grid; place-items: center; background-repeat: no-repeat; background-position: center; background-size: 100% 44px; }
+.m-cal__cell { height: 48px; display: grid; place-items: center; background-repeat: no-repeat; background-position: center; background-size: 100% 48px; }
 .m-cal__cell.is-in { background-image: linear-gradient(var(--syn-color-light-misty-rose), var(--syn-color-light-misty-rose)); }
 .m-cal__cell.is-start { background-image: linear-gradient(to right, transparent 50%, var(--syn-color-light-misty-rose) 50%); }
 .m-cal__cell.is-end { background-image: linear-gradient(to left, transparent 50%, var(--syn-color-light-misty-rose) 50%); }
-.m-cal__day { width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--syn-radius-full); background: transparent; cursor: pointer;
+.m-cal__day { position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--syn-radius-full); background: transparent; cursor: pointer;
   font: var(--syn-type-text-body-s-2); color: var(--syn-color-black-eerie-black); }
 .m-cal__day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
-.m-cal__day.is-today { box-shadow: inset 0 0 0 1px var(--syn-color-primary-candy-apple); }
-.m-cal__day[aria-pressed='true'] { background: var(--syn-color-black-eerie-black); color: var(--syn-color-light-snow); font: var(--syn-type-text-body-s); }
-.m-cal__day:disabled { color: var(--syn-color-disabled-gray-x); cursor: default; }
+/* library "Selected Day on calendar" (Large 48): today = 2px Candy Apple ring; chosen = Eerie Black, Snow text, still Regular;
+   a chosen or hovered today keeps a 4px Candy Apple dot under the number; disabled = Gray X circle, Snow text */
+.m-cal__day.is-today { box-shadow: inset 0 0 0 2px var(--syn-color-primary-candy-apple); }
+.m-cal__day.is-today:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
+.m-cal__day[aria-pressed='true'] { background: var(--syn-color-black-eerie-black); box-shadow: none; color: var(--syn-color-light-snow); }
+.m-cal__day.is-today:hover::after, .m-cal__day.is-today[aria-pressed='true']::after { content: ''; position: absolute; left: 50%; bottom: 8px; width: 4px; height: 4px; margin-left: -2px; border-radius: var(--syn-radius-full); background: var(--syn-color-primary-candy-apple); }
+.m-cal__day:disabled { background: var(--syn-color-disabled-gray-x); color: var(--syn-color-light-snow); cursor: default; }
 /* Library range: the first day has a chevron after the number, the last one before it (Syn "Calendar large"). */
 .m-cal__day { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
 .m-cal__chev { flex: none; }
