@@ -120,6 +120,8 @@
   --syn-type-titles-title-7: 600 18px/20px var(--syn-font-family-body);
   --syn-type-titles-title-8: 600 14px/20px var(--syn-font-family-body);
   --syn-type-text-body-l: 500 18px/22px var(--syn-font-family-body);
+  --syn-type-text-body-l-2: 400 18px/22px var(--syn-font-family-body);
+  --syn-type-text-body-l-semibold: 600 18px/22px var(--syn-font-family-body);
   --syn-type-text-body-m: 500 16px/1.4 var(--syn-font-family-body);
   --syn-type-text-body-m-2: 400 16px/1.4 var(--syn-font-family-body);
   --syn-type-text-body-s: 500 14px/18px var(--syn-font-family-body);
@@ -152,6 +154,8 @@
 .syn-text-titles-title-7 { font: var(--syn-type-titles-title-7); }
 .syn-text-titles-title-8 { font: var(--syn-type-titles-title-8); }
 .syn-text-text-body-l { font: var(--syn-type-text-body-l); }
+.syn-text-text-body-l-2 { font: var(--syn-type-text-body-l-2); }
+.syn-text-text-body-l-semibold { font: var(--syn-type-text-body-l-semibold); }
 .syn-text-text-body-m { font: var(--syn-type-text-body-m); }
 .syn-text-text-body-m-2 { font: var(--syn-type-text-body-m-2); }
 .syn-text-text-body-s { font: var(--syn-type-text-body-s); }

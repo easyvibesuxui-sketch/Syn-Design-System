@@ -215,6 +215,18 @@ export const tokens = {
         "fontSize": "18px",
         "lineHeight": "22px"
       },
+      "text-body-l-2": {
+        "fontFamily": "Montserrat, system-ui, sans-serif",
+        "fontWeight": 400,
+        "fontSize": "18px",
+        "lineHeight": "22px"
+      },
+      "text-body-l-semibold": {
+        "fontFamily": "Montserrat, system-ui, sans-serif",
+        "fontWeight": 600,
+        "fontSize": "18px",
+        "lineHeight": "22px"
+      },
       "text-body-m": {
         "fontFamily": "Montserrat, system-ui, sans-serif",
         "fontWeight": 500,

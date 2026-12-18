@@ -539,6 +539,24 @@
         },
         "$description": "Figma text style: Text/Body L"
       },
+      "text-body-l-2": {
+        "$value": {
+          "fontFamily": "{primitive.font.family.body}",
+          "fontWeight": 400,
+          "fontSize": "18px",
+          "lineHeight": "22px"
+        },
+        "$description": "Figma text style: Text/Body L 2 (time picker numbers)"
+      },
+      "text-body-l-semibold": {
+        "$value": {
+          "fontFamily": "{primitive.font.family.body}",
+          "fontWeight": 600,
+          "fontSize": "18px",
+          "lineHeight": "22px"
+        },
+        "$description": "Figma text style: Text/Body L Semibold (time picker chosen number)"
+      },
       "text-body-m": {
         "$value": {
           "fontFamily": "{primitive.font.family.body}",

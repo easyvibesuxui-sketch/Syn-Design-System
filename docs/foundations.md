@@ -73,6 +73,8 @@ Every Figma text style is a token and a utility class, e.g. `font: var(--syn-typ
 | `titles-title-7` | Titles/Title 7 | Montserrat SemiBold 18/20 |
 | `titles-title-8` | Titles/Title 8 | Montserrat SemiBold 14/20 |
 | `text-body-l` | Text/Body L | Montserrat Medium 18/22 |
+| `text-body-l-2` | Text/Body L 2 | Montserrat Regular 18/22 |
+| `text-body-l-semibold` | Text/Body L Semibold | Montserrat SemiBold 18/22 |
 | `text-body-m` | Text/Body M | Montserrat Medium 16/140% |
 | `text-body-m-2` | Text/Body M 2 | Montserrat Regular 16/140% |
 | `text-body-s` | Text/Body S | Montserrat Medium 14/18 |
