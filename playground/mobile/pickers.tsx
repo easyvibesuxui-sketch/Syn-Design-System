@@ -342,7 +342,7 @@ export function TimePicker({ range, initial, onSave }: { range: boolean; initial
   return (
     <>
       <div className="m-sheet__body m-time">
-        {!range && <div className="m-quick"><Button variant="secondary" size="md" onClick={() => setFrom(nextQuarter())}>Now</Button></div>}
+        {!range && <div className="m-now"><Button variant="secondary" size="xs" shape="pill" onClick={() => setFrom(nextQuarter())}>Now</Button></div>}
         {range && <p className={cx('m-sum', bad && 'is-error')} aria-live="polite">{bad && <Icon name="warning" size={16} />}{summary}</p>}
         <div className="m-time__groups">
           <TimeGroup label={range ? 'Start' : 'Time'} value={from} onChange={setFrom} autofocus />
