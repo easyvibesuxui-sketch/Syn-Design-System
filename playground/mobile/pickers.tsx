@@ -52,37 +52,39 @@ export function ListPicker({ cfg, title, value, values = [], done, onPick, onApp
 /* ------------------------------------------------------------------ date */
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MIN_YEAR = 1950;
+type YmView = 'days' | 'years' | 'months';
 
 /**
- * Syn "Date Picker Calendar" in a sheet, Airbnb style: quick picks on top, then the months one under another
- * (scroll, no arrows). 48px day cells with a 44px circle; the chosen day is an Eerie Black circle, a period is a
- * Misty Rose band; today has a Candy Apple ring. Past days can be chosen too (filters look back).
- * Each month title is the library "Month/Year" switcher: it opens the year grid, then the month grid
- * (Syn "Months Large"), in the same sheet, and the list jumps to that month. Clear / Save at the bottom.
+ * Syn "Date Picker Calendar" in a sheet, Material style: quick picks, the live summary, then the library calendar
+ * header on top — ‹ chevron, the "Month/Year" switcher, chevron › — and one month below it. The chevrons page by
+ * month. The switcher opens the year grid, then the month grid (Syn "Months Large") in the same place under the
+ * header, and the calendar jumps to that month. 48px day cells with a 44px circle; the chosen day is an Eerie Black
+ * circle, a period is a Misty Rose band; today has a Candy Apple ring. Past days can be chosen too (filters look back).
  */
 export function DatePicker({ range, initial, onSave }: { range: boolean; initial: DRange; onSave: (r: DRange) => void }) {
   const t0 = today();
-  const first = new Date(t0.getFullYear(), t0.getMonth(), 1);
-  const from = initial.start ? parse(initial.start) : first;
-  const [anchor, setAnchor] = useState(new Date(from.getFullYear(), from.getMonth(), 1));
-  const months = Array.from({ length: 12 }, (_, i) => new Date(anchor.getFullYear(), anchor.getMonth() + i, 1));
+  const maxYear = t0.getFullYear() + 10;
+  const from = initial.start ? parse(initial.start) : t0;
+  const [month, setMonth] = useState(new Date(from.getFullYear(), from.getMonth(), 1));
   const [sel, setSel] = useState<DRange>(initial);
   const [view, setView] = useState<YmView>('days');
-  const [ym, setYm] = useState({ y: anchor.getFullYear(), m: anchor.getMonth() });
-  const jumped = useRef(false);
+  const [yr, setYr] = useState(month.getFullYear());
+  const [dec, setDec] = useState(Math.floor(month.getFullYear() / 10) * 10);
+  const focusNext = useRef<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const sumId = useId();
 
-  useEffect(() => {
-    if (view !== 'days') return;
-    const top = body.current?.querySelector<HTMLElement>('.m-cal__month');
-    if (jumped.current || initial.start) top?.scrollIntoView({ block: 'start' });
-    if (jumped.current) top?.querySelector<HTMLElement>('.m-cal__title')?.focus({ preventScroll: true });
-    jumped.current = false;
-  }, [view, anchor]); // eslint-disable-line react-hooks/exhaustive-deps
+  const y = month.getFullYear(); const mo = month.getMonth();
+  const go = (n: number) => setMonth(new Date(y, mo + n, 1));
 
-  const openSwitch = (m: Date) => { setYm({ y: m.getFullYear(), m: m.getMonth() }); setView('years'); };
-  const jump = (y: number, m: number) => { jumped.current = true; setAnchor(new Date(y, m, 1)); setView('days'); };
+  useEffect(() => {
+    const want = focusNext.current; focusNext.current = null;
+    if (!want) return;
+    body.current?.querySelector<HTMLElement>(want === 'switch' ? '.m-ym__label' : want === 'grid' ? '.m-ym__cell[tabindex="0"]' : `[data-d="${want}"]`)?.focus();
+  }, [month, view]);
 
   const pick = (d: string) => {
     if (!range) return setSel({ start: d });
@@ -100,154 +102,131 @@ export function DatePicker({ range, initial, onSave }: { range: boolean; initial
       { label: 'Tomorrow', r: { start: iso(addDays(t0, 1)) } },
       { label: 'In a week', r: { start: iso(addDays(t0, 7)) } },
     ];
+  const pickQuick = (r: DRange) => { setSel(r); const s = parse(r.start!); setMonth(new Date(s.getFullYear(), s.getMonth(), 1)); setView('days'); };
   const summary = range
     ? sel.start && sel.end ? `${fmtRange(sel)} · ${daysBetween(sel.start, sel.end)} days` : sel.start ? 'Now choose the last day' : 'Choose the first day'
     : sel.start ? fmtLong(parse(sel.start)) : 'Choose a day';
   const ready = range ? Boolean(sel.start && sel.end) : Boolean(sel.start);
 
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  /* Day grid keys: arrows move a day / a week and turn the page at the month edge. */
+  const onDayKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
     const cur = (e.target as HTMLElement).dataset.d;
     if (!step || !cur) return;
     e.preventDefault();
-    const next = body.current?.querySelector<HTMLButtonElement>(`[data-d="${iso(addDays(parse(cur), step))}"]:not(:disabled)`);
-    next?.focus();
+    const nd = addDays(parse(cur), step);
+    const el = body.current?.querySelector<HTMLButtonElement>(`[data-d="${iso(nd)}"]`);
+    if (el) return el.focus();
+    focusNext.current = iso(nd); setMonth(new Date(nd.getFullYear(), nd.getMonth(), 1));
   };
-
-  if (view !== 'days') {
-    return (
-      <>
-        <div className="m-sheet__body m-cal" ref={body}>
-          <MonthYear view={view} y={ym.y} m={ym.m} onYear={(y) => { setYm({ y, m: ym.m }); setView('months'); }}
-            onYears={() => setView('years')} onMonth={(m) => jump(ym.y, m)} onBack={() => setView('days')} />
-        </div>
-        <SheetFoot clear="Clear" clearDisabled={!sel.start} onClear={() => setSel({})}
-          action={range && ready ? `Save · ${daysBetween(sel.start!, sel.end!)} days` : 'Save'} actionDisabled={!ready && !initial.start}
-          onAction={() => onSave(sel)} />
-      </>
-    );
-  }
-
-  return (
-    <>
-      <div className="m-sheet__body m-cal" ref={body} onKeyDown={onKey}>
-        <div className="m-quick" role="group" aria-label="Quick picks">
-          {quick.map((q) => {
-            const on = q.r.start === sel.start && q.r.end === sel.end;
-            return <Button key={q.label} variant={on ? 'primary' : 'secondary'} size="md" aria-pressed={on} onClick={() => setSel(q.r)}>{q.label}</Button>;
-          })}
-        </div>
-        <p id={sumId} className="m-sum" aria-live="polite">{summary}</p>
-        <div className="m-cal__wd" aria-hidden>{WEEKDAYS.map((w) => <span key={w}>{w}</span>)}</div>
-        {months.map((m) => {
-          const lead = (m.getDay() + 6) % 7;
-          const len = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-          return (
-            <section key={iso(m)} className="m-cal__month" aria-label={fmtMonth(m)}>
-              <h3 className="m-cal__head">
-                <button type="button" className="m-cal__title" aria-haspopup="true" aria-label={`${fmtMonth(m)}, choose month and year`}
-                  onClick={() => openSwitch(m)}>
-                  {fmtMonth(m)}<Icon name="chevron-down" size={16} />
-                </button>
-              </h3>
-              <div className="m-cal__grid">
-                {Array.from({ length: lead }, (_, i) => <span key={`x${i}`} />)}
-                {Array.from({ length: len }, (_, i) => {
-                  const day = new Date(m.getFullYear(), m.getMonth(), i + 1);
-                  const d = iso(day);
-                  const isStart = d === sel.start; const isEnd = d === sel.end;
-                  const inside = Boolean(sel.start && sel.end && d > sel.start && d < sel.end);
-                  const band = Boolean(sel.start && sel.end && sel.start !== sel.end);
-                  return (
-                    <div key={d} className={cx('m-cal__cell', inside && 'is-in', band && isStart && 'is-start', band && isEnd && 'is-end')}>
-                      <button type="button" className={cx('m-cal__day', d === iso(t0) && 'is-today')} data-d={d}
-                        aria-pressed={isStart || isEnd} aria-label={`${fmtLong(day)}${d === iso(t0) ? ', today' : ''}`}
-                        tabIndex={d === (sel.start ?? iso(t0)) ? 0 : -1}
-                        {...(d === (sel.start ?? iso(t0)) ? { 'data-autofocus': '' } : {})}
-                        onClick={() => pick(d)}>
-                        {band && isEnd && <Icon name="chevron-left" size={10} className="m-cal__chev" />}
-                        {i + 1}
-                        {band && isStart && <Icon name="chevron-right" size={10} className="m-cal__chev" />}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-      <SheetFoot clear="Clear" clearDisabled={!sel.start} onClear={() => setSel({})}
-        action={range && ready ? `Save · ${daysBetween(sel.start!, sel.end!)} days` : 'Save'} actionDisabled={!ready && !initial.start}
-        onAction={() => onSave(sel)} />
-    </>
-  );
-}
-
-type YmView = 'days' | 'years' | 'months';
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const MIN_YEAR = 1950;
-
-/**
- * Syn "Months Large": the month/year switcher of the calendar, Material style. Years come ten to a page with
- * the last year of the page before and the first of the next in Silver Chalice; then the 12 months of that
- * year. 3 columns, 64px cells; the chosen one is Cultured with a 1px Candy Apple line and Candy Apple text.
- * Arrows page by ten years (years) or by one year (months). Arrow keys move in the grid; Escape goes back.
- */
-function MonthYear({ view, y, m, onYear, onYears, onMonth, onBack }: {
-  view: Exclude<YmView, 'days'>; y: number; m: number;
-  onYear: (y: number) => void; onYears: () => void; onMonth: (m: number) => void; onBack: () => void;
-}) {
-  const maxYear = today().getFullYear() + 10;
-  const [dec, setDec] = useState(Math.floor(y / 10) * 10);
-  const grid = useRef<HTMLDivElement>(null);
-  const years = view === 'years';
-  useEffect(() => { grid.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(); }, [view]);
-
-  const cells = years
-    ? Array.from({ length: 12 }, (_, i) => dec - 1 + i).map((v, i) => ({
-      key: v, text: String(v), label: String(v), on: v === y, out: i === 0 || i === 11, off: v < MIN_YEAR || v > maxYear, act: () => onYear(v),
-    }))
-    : MONTHS.map((t, i) => ({ key: i, text: t, label: `${MONTHS_LONG[i]} ${y}`, on: i === m, out: false, off: false, act: () => onMonth(i) }));
-
-  const tab = (cells.find((c) => c.on && !c.off) ?? cells.find((c) => !c.off && !c.out))?.key;
-  const page = (dir: number) => (years ? setDec(dec + dir * 10) : onYear(y + dir));
-  const canPrev = years ? dec - 1 > MIN_YEAR : y > MIN_YEAR;
-  const canNext = years ? dec + 10 < maxYear : y < maxYear;
-
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return years ? onBack() : onYears(); }
+  /* Year / month grid keys: arrows move in the 3-column grid; Escape goes one step back. */
+  const onGridKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopPropagation();
+      focusNext.current = view === 'years' ? 'switch' : 'grid';
+      return setView(view === 'years' ? 'days' : 'years');
+    }
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[e.key];
     if (!step) return;
-    const all = Array.from(grid.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+    const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('.m-ym__cell:not(:disabled)'));
     const i = all.indexOf(e.target as HTMLButtonElement);
     if (i < 0) return;
     e.preventDefault();
     all[Math.min(all.length - 1, Math.max(0, i + step))]?.focus();
   };
 
+  /* The header: same place in every view, like Material. */
+  const head = view === 'days'
+    ? { prev: 'Previous month', next: 'Next month', canPrev: !(y <= MIN_YEAR && mo === 0), canNext: !(y >= maxYear && mo === 11),
+      page: go, text: fmtMonth(month), open: false, label: `${fmtMonth(month)}, choose month and year`,
+      toggle: () => { setYr(y); setDec(Math.floor(y / 10) * 10); focusNext.current = 'grid'; setView('years'); } }
+    : view === 'years'
+      ? { prev: 'Earlier years', next: 'Later years', canPrev: dec - 1 > MIN_YEAR, canNext: dec + 10 < maxYear,
+        page: (n: number) => setDec(dec + n * 10), text: `${dec} – ${dec + 9}`, open: true, label: 'Close years, back to days',
+        toggle: () => { focusNext.current = 'switch'; setView('days'); } }
+      : { prev: 'Previous year', next: 'Next year', canPrev: yr > MIN_YEAR, canNext: yr < maxYear,
+        page: (n: number) => setYr(yr + n), text: String(yr), open: true, label: `${yr}, choose another year`,
+        toggle: () => { setDec(Math.floor(yr / 10) * 10); focusNext.current = 'grid'; setView('years'); } };
+
+  const cells = view === 'years'
+    ? Array.from({ length: 12 }, (_, i) => dec - 1 + i).map((v, i) => ({
+      key: v, text: String(v), label: String(v), on: v === yr, out: i === 0 || i === 11, off: v < MIN_YEAR || v > maxYear,
+      act: () => { setYr(v); focusNext.current = 'grid'; setView('months'); },
+    }))
+    : MONTHS.map((t, i) => ({
+      key: i, text: t, label: `${MONTHS_LONG[i]} ${yr}`, on: yr === y && i === mo, out: false, off: false,
+      act: () => { setMonth(new Date(yr, i, 1)); focusNext.current = 'switch'; setView('days'); },
+    }));
+  const tab = (cells.find((c) => c.on && !c.off) ?? cells.find((c) => !c.off && !c.out))?.key;
+
+  const lead = (month.getDay() + 6) % 7;
+  const len = new Date(y, mo + 1, 0).getDate();
+  const focusDay = sel.start && parse(sel.start).getMonth() === mo && parse(sel.start).getFullYear() === y ? sel.start
+    : iso(t0).startsWith(iso(month).slice(0, 7)) ? iso(t0) : iso(month);
+
   return (
-    <div className="m-ym" onKeyDown={onKey}>
-      <div className="m-ym__head">
-        <button type="button" className="m-ym__nav" aria-label={years ? 'Earlier years' : 'Previous year'} disabled={!canPrev} onClick={() => page(-1)}>
-          <Icon name="chevron-left" size={24} />
-        </button>
-        {years
-          ? <p className="m-ym__label" aria-live="polite">{dec} – {dec + 9}</p>
-          : <button type="button" className="m-ym__label" aria-label={`${y}, choose another year`} onClick={onYears}>{y}<Icon name="chevron-down" size={16} /></button>}
-        <button type="button" className="m-ym__nav" aria-label={years ? 'Later years' : 'Next year'} disabled={!canNext} onClick={() => page(1)}>
-          <Icon name="chevron-right" size={24} />
-        </button>
+    <>
+      <div className="m-sheet__body m-cal" ref={body}>
+        <div className="m-quick" role="group" aria-label="Quick picks">
+          {quick.map((q) => {
+            const on = q.r.start === sel.start && q.r.end === sel.end;
+            return <Button key={q.label} variant={on ? 'primary' : 'secondary'} size="md" aria-pressed={on} onClick={() => pickQuick(q.r)}>{q.label}</Button>;
+          })}
+        </div>
+        <p id={sumId} className="m-sum" aria-live="polite">{summary}</p>
+        <div className="m-ym__head">
+          <button type="button" className="m-ym__nav" aria-label={head.prev} disabled={!head.canPrev} onClick={() => head.page(-1)}>
+            <Icon name="chevron-left" size={24} />
+          </button>
+          <button type="button" className="m-ym__label" aria-label={head.label} aria-expanded={head.open} onClick={head.toggle}>
+            <span aria-live="polite">{head.text}</span><Icon name={head.open ? 'chevron-up' : 'chevron-down'} size={16} />
+          </button>
+          <button type="button" className="m-ym__nav" aria-label={head.next} disabled={!head.canNext} onClick={() => head.page(1)}>
+            <Icon name="chevron-right" size={24} />
+          </button>
+        </div>
+        {view === 'days' ? (
+          <section className="m-cal__month" aria-label={fmtMonth(month)} onKeyDown={onDayKey}>
+            <div className="m-cal__wd" aria-hidden>{WEEKDAYS.map((w) => <span key={w}>{w}</span>)}</div>
+            <div className="m-cal__grid">
+              {Array.from({ length: lead }, (_, i) => <span key={`x${i}`} />)}
+              {Array.from({ length: len }, (_, i) => {
+                const day = new Date(y, mo, i + 1);
+                const d = iso(day);
+                const isStart = d === sel.start; const isEnd = d === sel.end;
+                const inside = Boolean(sel.start && sel.end && d > sel.start && d < sel.end);
+                const band = Boolean(sel.start && sel.end && sel.start !== sel.end);
+                return (
+                  <div key={d} className={cx('m-cal__cell', inside && 'is-in', band && isStart && 'is-start', band && isEnd && 'is-end')}>
+                    <button type="button" className={cx('m-cal__day', d === iso(t0) && 'is-today')} data-d={d}
+                      aria-pressed={isStart || isEnd} aria-label={`${fmtLong(day)}${d === iso(t0) ? ', today' : ''}`}
+                      tabIndex={d === focusDay ? 0 : -1}
+                      {...(d === focusDay ? { 'data-autofocus': '' } : {})}
+                      onClick={() => pick(d)}>
+                      {band && isEnd && <Icon name="chevron-left" size={10} className="m-cal__chev" />}
+                      {i + 1}
+                      {band && isStart && <Icon name="chevron-right" size={10} className="m-cal__chev" />}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : (
+          <div className="m-ym" onKeyDown={onGridKey}>
+            <div className="m-ym__grid" role="group" aria-label={view === 'years' ? 'Choose a year' : `Choose a month of ${yr}`}>
+              {cells.map((c) => (
+                <button key={c.key} type="button" className={cx('m-ym__cell', c.out && 'is-out')} aria-pressed={c.on} aria-label={c.label}
+                  disabled={c.off} tabIndex={c.key === tab ? 0 : -1} onClick={c.act}>{c.text}</button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-      <div className="m-ym__grid" ref={grid} role="group" aria-label={years ? 'Choose a year' : `Choose a month of ${y}`}>
-        {cells.map((c) => (
-          <button key={c.key} type="button" className={cx('m-ym__cell', c.out && 'is-out')} aria-pressed={c.on} aria-label={c.label}
-            disabled={c.off} tabIndex={c.key === tab ? 0 : -1} onClick={c.act}>{c.text}</button>
-        ))}
-      </div>
-      <Button variant="secondary" size="md" className="m-ym__back" onClick={onBack}>Back to days</Button>
-    </div>
+      <SheetFoot clear="Clear" clearDisabled={!sel.start} onClear={() => setSel({})}
+        action={range && ready ? `Save · ${daysBetween(sel.start!, sel.end!)} days` : 'Save'} actionDisabled={!ready && !initial.start}
+        onAction={() => onSave(sel)} />
+    </>
   );
 }
 
