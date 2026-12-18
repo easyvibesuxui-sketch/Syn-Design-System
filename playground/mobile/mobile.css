@@ -95,7 +95,6 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 /* Keyboard only: the active card gets a 2px Eerie ring while the list has focus. */
 .m-phone .m-sheet :focus-visible .syn-option.is-active { box-shadow: inset 0 0 0 2px var(--syn-color-black-eerie-black); }
 .m-phone .m-sheet .syn-option__label { font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
-.m-phone .m-sheet .syn-option.is-selected .syn-option__label { font-weight: var(--syn-font-weight-semibold); }
 .m-phone .m-sheet .syn-option__hint { font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
 .m-phone .m-sheet .syn-options .syn-option.is-selected { background: var(--syn-color-light-misty-rose); }
 /* Several values: the checkbox sits at the right end of the row, after the text (tap target is the whole row). */
