@@ -210,3 +210,8 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
   -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
 .m-tile[aria-pressed='true'] .m-tile__art { background: var(--syn-color-white-white); }
 .m-tile__label { font: var(--syn-type-titles-title-4); line-height: 18px; }
+
+/* Review: no scrollbars on the phone. Every scroll area (sheets, lists, calendar, page) still scrolls by touch,
+   wheel and keyboard; only the bar is hidden, one rule for all of them. */
+.m-phone, .m-phone * { scrollbar-width: none; }
+.m-phone::-webkit-scrollbar, .m-phone *::-webkit-scrollbar { display: none; width: 0; height: 0; }
