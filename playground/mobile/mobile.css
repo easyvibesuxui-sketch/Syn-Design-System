@@ -159,7 +159,33 @@ html, body { margin: 0; background: var(--syn-color-grey-cultured); }
 .m-cal__wd { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(7, 1fr); height: 32px; align-items: center;
   background: var(--m-sheet-bg); border-bottom: 1px solid var(--syn-color-grey-cultured);
   font: var(--syn-type-text-body-xs); color: var(--syn-color-secondary-jet); text-transform: uppercase; text-align: center; }
-.m-cal__title { margin: var(--syn-space-16) 0 var(--syn-space-8); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+.m-cal__month { scroll-margin-top: 32px; }
+/* Month title = library "Month/Year" switcher (Montserrat Medium 14 with a down chevron); opens the year grid. */
+.m-cal__head { margin: var(--syn-space-8) 0 0; font: inherit; }
+.m-cal__title { display: inline-flex; align-items: center; gap: var(--syn-space-4); min-height: 44px; margin-left: calc(-1 * var(--syn-space-8)); padding: 0 var(--syn-space-8);
+  border: 0; border-radius: var(--syn-radius-element); background: transparent; cursor: pointer; font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+.m-cal__title:hover { background: var(--syn-color-grey-cultured); }
+.m-cal__title:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: -2px; }
+
+/* Month / year switcher: Syn "Months Large" (3 columns, 64px cells; chosen = Cultured fill, 1px Candy Apple line and text). */
+.m-ym { display: flex; flex-direction: column; gap: var(--syn-space-16); padding-top: var(--syn-space-8); }
+.m-ym__head { display: flex; align-items: center; justify-content: space-between; }
+.m-ym__nav { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--syn-radius-full); background: transparent; cursor: pointer; color: var(--syn-color-black-eerie-black); }
+.m-ym__nav:hover:not(:disabled) { background: var(--syn-color-grey-cultured); }
+.m-ym__nav:disabled { color: var(--syn-color-disabled-gray-x); cursor: default; }
+.m-ym__label { display: inline-flex; align-items: center; gap: var(--syn-space-4); min-height: 44px; margin: 0; padding: 0 var(--syn-space-8); border: 0; border-radius: var(--syn-radius-element);
+  background: transparent; font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+button.m-ym__label { cursor: pointer; }
+button.m-ym__label:hover { background: var(--syn-color-grey-cultured); }
+.m-ym__grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.m-ym__cell { height: 64px; padding: 0; border: 1px solid transparent; border-radius: 0; background: transparent; cursor: pointer;
+  font: var(--syn-type-text-body-s-2); color: var(--syn-color-black-eerie-black); }
+.m-ym__cell.is-out { color: var(--syn-color-secondary-silver-chalince); }
+.m-ym__cell:hover:not(:disabled) { border-color: var(--syn-color-primary-candy-apple); color: var(--syn-color-primary-candy-apple); }
+.m-ym__cell[aria-pressed='true'] { background: var(--syn-color-grey-cultured); border-color: var(--syn-color-primary-candy-apple); color: var(--syn-color-primary-candy-apple); }
+.m-ym__cell:disabled { background: var(--syn-color-grey-cultured); border-color: var(--syn-color-disabled-gray-x); color: var(--syn-color-disabled-gray-x); cursor: default; }
+.m-ym__nav:focus-visible, .m-ym__label:focus-visible, .m-ym__cell:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: -2px; }
+.m-ym__back { align-self: stretch; }
 .m-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); }
 .m-cal__cell { height: 48px; display: grid; place-items: center; background-repeat: no-repeat; background-position: center; background-size: 100% 44px; }
 .m-cal__cell.is-in { background-image: linear-gradient(var(--syn-color-light-misty-rose), var(--syn-color-light-misty-rose)); }
