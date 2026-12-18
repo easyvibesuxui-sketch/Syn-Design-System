@@ -1,0 +1,242 @@
+/* Glue for the mobile picker preview. Only Syn tokens; the components bring their own styles. */
+html, body { margin: 0; background: var(--syn-color-grey-cultured); }
+[hidden] { display: none !important; }
+:lang(ka) { font-family: var(--syn-font-family-body), "Noto Sans Georgian", system-ui, sans-serif; }
+
+.m-page { min-height: 100vh; background: var(--syn-color-grey-cultured); padding: var(--syn-space-40) var(--syn-space-16) var(--syn-space-64); }
+.m-intro { max-width: 1040px; margin: 0 auto var(--syn-space-24); }
+.m-intro h1 { margin: 0 0 var(--syn-space-8); font: var(--syn-type-titles-display-2); color: var(--syn-text-primary); }
+.m-intro p { margin: 0; font: var(--syn-type-text-body-m-2); color: var(--syn-color-secondary-jet); }
+.m-stage { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--syn-space-32); align-items: flex-start; }
+
+/* Phone */
+.m-phone { position: relative; flex: 0 0 auto; width: min(390px, 100%); height: 800px; overflow: hidden; border-radius: var(--syn-radius-drawer);
+  background: var(--syn-color-black-eerie-black); box-shadow: 0 0 0 10px var(--syn-color-black-eerie-black), var(--syn-shadow-float); }
+.m-status { display: flex; justify-content: space-between; padding: var(--syn-space-12) var(--syn-space-24) 0; font: var(--syn-type-text-body-xs); color: var(--syn-color-grey-cultured); }
+.m-appbar { position: relative; display: flex; justify-content: center; align-items: center; height: 72px; }
+.m-appbar__back { position: absolute; left: var(--syn-space-12); color: var(--syn-color-grey-cultured); background: transparent; }
+.m-appbar__brand { display: flex; flex-direction: column; align-items: center; gap: var(--syn-space-4); font: var(--syn-type-titles-title-4); color: var(--syn-color-grey-cultured); }
+/* Same top and side insets as the Filters sheet: 8 sheet padding + 18 handle row + 12 = 38 to the title, 16 at the sides. */
+.m-screen { position: absolute; inset: 120px 0 0; display: flex; flex-direction: column; gap: var(--syn-space-24); padding: calc(var(--syn-space-8) + 18px + var(--syn-space-12)) var(--syn-space-16) var(--syn-space-24);
+  background: var(--syn-color-grey-cultured); border-radius: var(--syn-radius-drawer) var(--syn-radius-drawer) 0 0; overflow: auto; }
+.m-screen__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--syn-space-12); }
+.m-screen__title { margin: 0 0 var(--syn-space-4); font: var(--syn-type-titles-title-3); color: var(--syn-text-primary); }
+.m-screen__hint { margin: 0; font: var(--syn-type-text-body-xs); color: var(--syn-color-secondary-jet); }
+.m-filter { position: relative; flex: none; }
+.m-tags { display: flex; flex-wrap: wrap; gap: var(--syn-space-8); margin-top: var(--syn-space-8); }
+
+/* Sheet */
+.m-scrim { position: absolute; inset: 0; z-index: 5; background: var(--syn-surface-overlay); opacity: 0; pointer-events: none; transition: opacity var(--syn-duration-base) ease; }
+.m-scrim.is-open { opacity: 1; pointer-events: auto; }
+.m-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; max-height: calc(100% - 52px);
+  box-sizing: border-box; padding-top: var(--syn-space-8); overflow: hidden;
+  --m-sheet-bg: var(--syn-color-white-white); background: var(--m-sheet-bg); border-radius: 40px 40px 0 0; box-shadow: var(--syn-shadow-float);
+  transition: transform var(--syn-duration-base) ease; }
+.m-sheet.is-tall { height: calc(100% - 52px); }
+.m-sheet__grab { flex: none; display: grid; place-items: center; height: 18px; margin-bottom: var(--syn-space-12); cursor: grab; touch-action: none; }
+.m-sheet__grab span { width: 110px; height: 6px; border-radius: var(--syn-radius-full); background: var(--syn-color-grey-cultured); }
+/* The filters page (RAM filters): Cultured with an 8px white rim and a white handle. What opens from it is white. */
+.m-sheet.is-grey { --m-sheet-bg: var(--syn-color-grey-cultured); box-shadow: inset 0 0 0 8px var(--syn-color-white-white), var(--syn-shadow-float); }
+.m-sheet.is-grey .m-sheet__grab span { background: var(--syn-color-white-white); }
+.m-sheet:not(.is-grey) .m-sheet__foot { box-shadow: 0 -1px 0 var(--syn-color-grey-cultured); }
+.m-view { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.m-view.in-right { animation: m-in-right var(--syn-duration-base) ease; }
+.m-view.in-left { animation: m-in-left var(--syn-duration-base) ease; }
+@keyframes m-in-right { from { transform: translateX(32px); opacity: 0; } }
+@keyframes m-in-left { from { transform: translateX(-32px); opacity: 0; } }
+/* Sheet header (RAM filters): Title 4 row, then 24 to the first group. A sub-page adds a 36px back button. */
+.m-sheet__head { flex: none; display: flex; align-items: center; gap: var(--syn-space-8); min-height: 20px; padding: 0 var(--syn-space-16) var(--syn-space-24); }
+.m-sheet__title { flex: 1; margin: 0; font: var(--syn-type-titles-title-4); color: var(--syn-color-black-eerie-black); }
+.m-sheet__search { flex: none; padding: 0 var(--syn-space-16) var(--syn-space-12); }
+.m-sheet__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--syn-space-12); padding: 0 var(--syn-space-16) var(--syn-space-24); outline: none; }
+.m-sheet__foot { flex: none; display: flex; justify-content: space-between; align-items: center; gap: var(--syn-space-16);
+  padding: var(--syn-space-12) var(--syn-space-16) var(--syn-space-32); background: var(--syn-color-white-white); }
+.m-sec { margin: 0; font: var(--syn-type-text-body-s); color: var(--syn-color-secondary-jet); }
+/* In a sheet the list is the page, so it drops its box. */
+.m-sheet .syn-options { flex: none; box-shadow: none; padding: 0; background: transparent; }
+.m-sheet .syn-options__list { display: flex; flex-direction: column; gap: var(--syn-space-4); }
+.m-sheet .syn-options__scroll { padding: 0; }
+.m-sheet .syn-option__text { gap: var(--syn-space-2); }
+.m-sheet__body.m-filters { gap: var(--syn-space-32); }
+.m-fsec { display: flex; flex-direction: column; }
+.m-fsec--loc { gap: var(--syn-space-20); }
+/* Radius: slider over the full width, 12 below it a 288 x 48 input (library md) with the same value. */
+/* Library "Slider with inputs": the slider has no % labels (the input shows the value), 16px down to the
+   input with the km unit (Regular 16 Silver Chalice), 240 wide. Height 48 ("Default size input") by review. */
+.m-radius { display: flex; flex-direction: column; gap: var(--syn-space-16); }
+.m-radius .syn-slider__scale { display: none; }
+.m-phone .m-radius__input { width: 240px; max-width: 100%; --field-gap: var(--syn-space-8); }
+.m-phone .m-radius__input .syn-field__affix { font: var(--syn-type-text-body-m-2); line-height: 20px; }
+.m-seg-wrap { outline: none; }
+.m-toast { position: absolute; left: var(--syn-space-16); right: var(--syn-space-16); bottom: var(--syn-space-24); z-index: 9; }
+.m-toast > * { width: 100%; box-sizing: border-box; }
+
+/* Figma "Mobile elements from Syn" (DS page 8526:3953) on top of the Syn components. */
+/* RAM filters field ("Dropdown in planner popup"): label 14 Medium title font, 12 above a white 48px box with a
+   Cultured line, 8px corners, 12 / 16 padding, value 14 Medium Eerie, placeholder 14 Medium Silver Chalice, 24 chevron. */
+.m-phone .m-field .syn-field__outer-label, .m-phone .m-label { display: block; margin-bottom: var(--syn-space-12); font: var(--syn-type-titles-title-4); line-height: 18px; color: var(--syn-color-black-eerie-black); }
+.m-phone .syn-field__box { background: var(--syn-color-white-white); box-shadow: inset 0 0 0 1px var(--syn-color-grey-cultured); border-radius: var(--syn-radius-element); }
+.m-phone .syn-field__box:hover { box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
+.m-phone .syn-field__box:focus-within, .m-phone .m-field .syn-field__box:focus-visible { box-shadow: 0 0 0 2px var(--syn-color-black-eerie-black); outline: none; }
+.m-phone .m-field .syn-field__box { height: var(--syn-size-control-md); padding: 0 var(--syn-space-16) 0 var(--syn-space-12); gap: var(--syn-space-12); }
+.m-phone .m-field .syn-select__value { font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+.m-phone .m-field .syn-select__value.is-placeholder { font: var(--syn-type-text-body-s); color: var(--syn-color-secondary-silver-chalince); }
+.m-field__next { flex: none; color: var(--syn-color-black-eerie-black); }
+.m-field__next--chev { margin-inline: 3px; }
+.m-field__hint { margin: var(--syn-space-8) 0 0; font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
+/* Search field: 56px, 16 Regular, placeholder Jet. */
+.m-phone .m-sheet__search .syn-field { --field-rest: var(--syn-type-text-body-s); --field-value: var(--syn-type-text-body-s); --field-pad-left: var(--syn-space-12); --field-gap: var(--syn-space-12); }
+.m-phone .m-sheet__search .syn-field__input::placeholder { color: var(--syn-color-secondary-jet); }
+/* Option row: 66px, 12/16 padding, label 16 Medium Eerie (SemiBold when chosen), helper 14 Regular Jet. */
+.m-phone .m-sheet .syn-option { min-height: 66px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-12);
+  background: var(--syn-color-white-white); box-shadow: none; border-radius: var(--syn-radius-element); }
+/* No border on option cards (review): hover is a Light smoke fill, the chosen card Misty Rose. */
+.m-phone .m-sheet .syn-option:hover, .m-phone .m-sheet .syn-option.is-active { background: var(--syn-color-light-smoke); box-shadow: none; }
+/* Keyboard only: the active card gets a 2px Eerie ring while the list has focus. */
+.m-phone .m-sheet :focus-visible .syn-option.is-active { box-shadow: inset 0 0 0 2px var(--syn-color-black-eerie-black); }
+.m-phone .m-sheet .syn-option__label { font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
+.m-phone .m-sheet .syn-option__hint { font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
+.m-phone .m-sheet .syn-options .syn-option.is-selected { background: var(--syn-color-light-misty-rose); }
+/* Several values: the checkbox sits at the right end of the row, after the text (tap target is the whole row). */
+.m-phone .m-sheet .syn-option__check { order: 1; margin-left: auto; }
+/* Airbnb-style picture tile before each option: 56px, 12px corners, Cultured, the Syn icon at 24. */
+.m-phone .m-sheet .syn-option__icon { flex: none; box-sizing: border-box; width: 56px; height: 56px; padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-color-grey-cultured); color: var(--syn-color-black-eerie-black); }
+.m-phone .m-sheet .syn-option:has(.syn-option__icon) { min-height: 80px; padding: var(--syn-space-12) var(--syn-space-16); gap: var(--syn-space-12); }
+.m-phone .m-sheet .syn-option.is-selected .syn-option__icon { background: var(--syn-color-white-white); }
+/* Chip: 48px, round, 14 Medium Eerie, 1px Jet border. */
+/* Segmented: Cultured 56px track, 4px padding, 48px segments, 8px corners, 14 Medium; chosen Eerie with white text. */
+.m-phone .syn-segmented { display: flex; padding: var(--syn-space-4); border-radius: var(--syn-radius-element); background: var(--syn-color-white-white); }
+.m-phone .syn-segmented__option { flex: 1; min-width: 0; height: var(--syn-size-control-md); padding: 0 var(--syn-space-8); border-radius: var(--syn-radius-element); background: transparent; font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+.m-phone .syn-segmented__option[aria-selected='true'] { color: var(--syn-color-white-white); }
+.m-phone .syn-segmented__thumb { top: var(--syn-space-4); height: var(--syn-size-control-md); border-radius: var(--syn-radius-element); }
+/* Sheet footer: "Clear" 14 Regular Eerie, primary 56px with 16 Medium. */
+/* Footer: Clear (outline) and the main action, two equal halves as on the RAM filters page. */
+.m-phone .m-sheet__foot .syn-button { flex: 1 1 0; min-width: 0; }
+/* Filter button: 56 outline; active is Eerie with the count in 14 SemiBold white. */
+.m-phone .m-filter .syn-icon-button { width: var(--syn-size-control-lg); height: var(--syn-size-control-lg); border-radius: var(--syn-radius-element); box-shadow: inset 0 0 0 1px var(--syn-color-secondary-jet); color: var(--syn-color-black-eerie-black); }
+.m-phone .m-filter__on { padding: 0 var(--syn-space-16); gap: var(--syn-space-8); font: 600 14px/18px var(--syn-font-family-body); }
+
+
+/* Notes */
+.m-notes { flex: 1 1 320px; min-width: 0; max-width: 560px; color: var(--syn-text-primary); }
+.m-notes h2 { margin: 0 0 var(--syn-space-12); font: var(--syn-type-titles-title-2); }
+.m-notes h2:not(:first-child) { margin-top: var(--syn-space-24); }
+.m-lead, .m-notes li, .m-note p { font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
+.m-lead { margin: 0 0 var(--syn-space-16); }
+.m-note { margin-bottom: var(--syn-space-12); padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-color-white-white); }
+.m-note h3 { margin: 0 0 var(--syn-space-4); font: var(--syn-type-titles-title-4); }
+.m-note p { margin: 0 0 var(--syn-space-12); }
+.m-notes ul { margin: 0; padding-left: var(--syn-space-20); }
+.m-small { margin-top: var(--syn-space-16); font: var(--syn-type-text-body-xs-2); color: var(--syn-color-secondary-jet); }
+
+@media (max-width: 480px) {
+  .m-phone { height: 760px; box-shadow: none; border-radius: var(--syn-radius-widget); }
+}
+
+
+/* Close for keyboard and screen readers only: out of sight until it takes keyboard focus. */
+.m-sheet__head { position: relative; }
+.m-sheet__sr-close:not(:focus-visible) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Page switcher above the phone. */
+.m-modes { margin-top: var(--syn-space-20); overflow-x: auto; }
+.m-applied { display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.m-applied__row { display: flex; justify-content: space-between; gap: var(--syn-space-12); margin: 0; padding: var(--syn-space-12) var(--syn-space-16);
+  border-radius: var(--syn-radius-element); background: var(--syn-color-white-white); font: var(--syn-type-text-body-s-2); color: var(--syn-color-secondary-jet); }
+.m-applied__row b { font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); text-align: right; }
+
+/* Quick picks and the live summary line (date and time pages). */
+.m-quick { flex: none; display: flex; gap: var(--syn-space-8); overflow-x: auto; scrollbar-width: none; }
+.m-quick .syn-button { flex: 1 1 0; min-width: 0; padding-inline: var(--syn-space-8); }
+.m-sum { flex: none; display: flex; align-items: center; gap: var(--syn-space-8); margin: 0; font: var(--syn-type-text-body-m); color: var(--syn-color-black-eerie-black); }
+.m-sum.is-error svg { color: var(--syn-color-primary-candy-apple); }
+
+/* Calendar: Syn "Date Picker Calendar", one month under another. 48px cells, 44px day circle. */
+.m-cal { gap: 0; }
+.m-cal .m-quick { margin-bottom: var(--syn-space-16); }
+.m-cal .m-sum { margin-bottom: var(--syn-space-8); }
+/* Sticky top of the calendar: the library header (‹ · Month/Year · ›) and the weekdays. The months scroll under it. */
+.m-cal__top { position: sticky; top: 0; z-index: 1; background: var(--m-sheet-bg); }
+.m-cal__wd { display: grid; grid-template-columns: repeat(7, 1fr); height: 32px; align-items: center; border-bottom: 1px solid var(--syn-color-grey-cultured);
+  font: var(--syn-type-text-caption-1); color: var(--syn-color-secondary-silver-chalince); text-transform: uppercase; text-align: center; } /* library "Days of the week": Medium 10 Silver Chalice */
+.m-cal__month { scroll-margin-top: calc(92px + var(--syn-space-16)); } /* sticky top 92 + the title gap */
+.m-cal__title { margin: var(--syn-space-16) 0 var(--syn-space-8); font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+/* Month / year switcher: Syn "Months Large" (3 columns, 64px cells; chosen = Cultured fill, 1px Candy Apple line and text). */
+/* Header on top, Material style: ‹ chevron · "Month/Year" switcher · chevron ›. It sticks on top while the months scroll; the grids open under it. */
+.m-ym__head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: var(--syn-space-8) 0; }
+.m-ym { padding-top: var(--syn-space-8); }
+.m-ym__nav { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--syn-radius-full); background: transparent; cursor: pointer; color: var(--syn-color-black-eerie-black); }
+.m-ym__nav:hover:not(:disabled) { background: var(--syn-color-grey-cultured); }
+.m-ym__nav:disabled { color: var(--syn-color-disabled-gray-x); cursor: default; }
+.m-ym__label { display: inline-flex; align-items: center; gap: var(--syn-space-4); min-height: 44px; margin: 0; padding: 0 var(--syn-space-8); border: 0; border-radius: var(--syn-radius-element);
+  background: transparent; cursor: pointer; font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); }
+.m-ym__label:hover { background: var(--syn-color-grey-cultured); }
+.m-ym__grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.m-ym__cell { height: 64px; padding: 0; border: 1px solid transparent; border-radius: 0; background: transparent; cursor: pointer;
+  font: var(--syn-type-text-body-s-2); color: var(--syn-color-black-eerie-black); }
+.m-ym__cell.is-out { color: var(--syn-color-secondary-silver-chalince); }
+.m-ym__cell:hover:not(:disabled) { border-color: var(--syn-color-primary-candy-apple); color: var(--syn-color-primary-candy-apple); }
+.m-ym__cell[aria-pressed='true'] { background: var(--syn-color-grey-cultured); border-color: var(--syn-color-primary-candy-apple); color: var(--syn-color-primary-candy-apple); }
+.m-ym__cell:disabled { background: var(--syn-color-grey-cultured); border-color: var(--syn-color-disabled-gray-x); color: var(--syn-color-disabled-gray-x); cursor: default; }
+.m-ym__nav:focus-visible, .m-ym__label:focus-visible, .m-ym__cell:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: -2px; }
+.m-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.m-cal__cell { height: 48px; display: grid; place-items: center; background-repeat: no-repeat; background-position: center; background-size: 100% 48px; }
+.m-cal__cell.is-in { background-image: linear-gradient(var(--syn-color-light-misty-rose), var(--syn-color-light-misty-rose)); }
+.m-cal__cell.is-start { background-image: linear-gradient(to right, transparent 50%, var(--syn-color-light-misty-rose) 50%); }
+.m-cal__cell.is-end { background-image: linear-gradient(to left, transparent 50%, var(--syn-color-light-misty-rose) 50%); }
+.m-cal__day { position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--syn-radius-full); background: transparent; cursor: pointer;
+  font: var(--syn-type-text-body-s-2); color: var(--syn-color-black-eerie-black); }
+.m-cal__day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
+/* library "Selected Day on calendar" (Large 48): today = 2px Candy Apple ring; chosen = Eerie Black, Snow text, still Regular;
+   a chosen or hovered today keeps a 4px Candy Apple dot under the number; disabled = Gray X circle, Snow text */
+.m-cal__day.is-today { box-shadow: inset 0 0 0 2px var(--syn-color-primary-candy-apple); }
+.m-cal__day.is-today:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--syn-color-black-eerie-black); }
+.m-cal__day[aria-pressed='true'] { background: var(--syn-color-black-eerie-black); box-shadow: none; color: var(--syn-color-light-snow); }
+.m-cal__day.is-today:hover::after, .m-cal__day.is-today[aria-pressed='true']::after { content: ''; position: absolute; left: 50%; bottom: 8px; width: 4px; height: 4px; margin-left: -2px; border-radius: var(--syn-radius-full); background: var(--syn-color-primary-candy-apple); }
+.m-cal__day:disabled { background: var(--syn-color-disabled-gray-x); color: var(--syn-color-light-snow); cursor: default; }
+/* Library range: the first day has a chevron after the number, the last one before it (Syn "Calendar large"). */
+.m-cal__day { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.m-cal__chev { flex: none; }
+.m-cal__day:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: 2px; }
+
+/* Time: Syn "Time Picker" wheels. 48px rows, five visible, the middle one in the Misty Rose band with Eerie Black lines. */
+.m-time { gap: var(--syn-space-16); }
+.m-time__groups { display: flex; justify-content: center; gap: var(--syn-space-16); }
+.m-time__group { flex: 1; max-width: 200px; display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.m-time__label { font: var(--syn-type-text-body-s); color: var(--syn-color-black-eerie-black); text-align: center; }
+.m-time__wheels { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--syn-space-4); height: 240px; }
+.m-time__band { position: absolute; left: 0; right: 0; top: 96px; height: 48px; box-sizing: border-box; background: var(--syn-color-light-misty-rose);
+  border-top: 1px solid var(--syn-color-black-eerie-black); border-bottom: 1px solid var(--syn-color-black-eerie-black); }
+.m-time__colon { position: relative; z-index: 1; font: var(--syn-type-text-body-l-semibold); color: var(--syn-color-black-eerie-black); }
+.m-wheel { position: relative; z-index: 1; width: 64px; height: 240px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; border-radius: var(--syn-radius-element); }
+.m-wheel::-webkit-scrollbar { display: none; }
+.m-wheel:focus-visible .m-wheel__item.is-on { box-shadow: inset 0 0 0 2px var(--syn-color-black-eerie-black); border-radius: var(--syn-radius-element); }
+.m-wheel__pad { height: 96px; }
+/* library "Number select": Body L 2 (Regular 18) Silver Chalice; the chosen row Body L Semibold Eerie Black */
+.m-wheel__item { height: 48px; display: grid; place-items: center; scroll-snap-align: center; cursor: pointer; font: var(--syn-type-text-body-l-2); color: var(--syn-color-secondary-silver-chalince); }
+.m-wheel__item.is-on { font: var(--syn-type-text-body-l-semibold); color: var(--syn-color-black-eerie-black); }
+/* library "Smallest Button": a 24px pill, centred; the hit area grows to 44px for touch */
+.m-now { display: flex; justify-content: center; }
+.m-now .syn-button { position: relative; min-width: 99px; border-color: var(--syn-color-secondary-silver-chalince); }
+.m-now .syn-button::after { content: ''; position: absolute; inset: -10px 0; }
+
+/* Status tiles (RAM "Status buttons"): 140 x 96, white, Cultured line, 8px corners, 10 / 16 padding, the 36px
+   illustration, 24 below it the label in 14 Medium title font. Chosen: Eerie Black line and a check. */
+.m-tiles { display: flex; gap: 19px; }
+/* RAM "status buttons" (11244:16233): 140x96, radius 2, 1px Cultured inside, pt10 px16, gap 24.
+   Hover Light smoke; Selected Jet with a 1px white line, white art and label. Radius 8 (review), not the file's 2. */
+.m-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--syn-space-24); box-sizing: border-box; width: 140px; height: 96px;
+  padding: 10px var(--syn-space-16) 0; border: 0; border-radius: var(--syn-radius-element); background: var(--syn-color-white-white);
+  box-shadow: inset 0 0 0 1px var(--syn-color-grey-cultured); cursor: pointer; color: var(--syn-color-black-eerie-black); }
+.m-tile:hover { background: var(--syn-color-light-smoke); }
+.m-tile[aria-pressed='true'] { background: var(--syn-color-secondary-jet); box-shadow: inset 0 0 0 1px var(--syn-color-white-white); color: var(--syn-color-white-white); }
+.m-tile:focus-visible { outline: 2px solid var(--syn-color-black-eerie-black); outline-offset: 2px; }
+.m-tile__art { display: block; width: 36px; height: 36px; flex: none; background: var(--syn-color-secondary-jet);
+  -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+.m-tile[aria-pressed='true'] .m-tile__art { background: var(--syn-color-white-white); }
+.m-tile__label { font: var(--syn-type-titles-title-4); line-height: 18px; }
+
+/* Review: no scrollbars on the phone. Every scroll area (sheets, lists, calendar, page) still scrolls by touch,
+   wheel and keyboard; only the bar is hidden, one rule for all of them. */
+.m-phone, .m-phone * { scrollbar-width: none; }
+.m-phone::-webkit-scrollbar, .m-phone *::-webkit-scrollbar { display: none; width: 0; height: 0; }
